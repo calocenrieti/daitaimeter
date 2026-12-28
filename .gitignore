@@ -40,3 +40,6 @@ __pycache__/
 /session-state/files/*
 !/session-state/files/*.py
 /sample/*.mp4
+/model/best_fp16.onnx
+/model/PP-OCRv6_small_rec_argmax_fp16.onnx
+/model/ppocrv6_dict.txt
