@@ -1,0 +1,118 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.19041.0</TargetPlatformMinVersion>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <RootNamespace>DaitaiMeter</RootNamespace>
+    <AssemblyName>DaitaiMeter</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Platforms>x64</Platforms>
+    <PlatformTarget>x64</PlatformTarget>
+    <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <UseWinUI>true</UseWinUI>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSdkBootstrapInitialize>false</WindowsAppSdkBootstrapInitialize>
+    <WindowsAppSdkDeploymentManagerInitialize>false</WindowsAppSdkDeploymentManagerInitialize>
+    <WindowsAppSdkUndockedRegFreeWinRTInitialize>false</WindowsAppSdkUndockedRegFreeWinRTInitialize>
+    <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
+    <EnableMsixTooling>false</EnableMsixTooling>
+    <PublishReadyToRun>false</PublishReadyToRun>
+    <PublishTrimmed>false</PublishTrimmed>
+  </PropertyGroup>
+
+  <!--
+    MSIX (Microsoft Store 提出用) は既定では作らない。
+    作りたいときだけ /p:PackageBuild=true を付ける。
+      msbuild DaitaiMeter.csproj /p:Configuration=Release /p:Platform=x64 /p:PackageBuild=true
+    出力: AppPackages\DaitaiMeter_<version>_x64_Test\DaitaiMeter_<version>_x64.msixupload
+    普段のビルドはアンパッケージのままなので、F5 デバッグは今までどおり動く。
+  -->
+  <PropertyGroup Condition="'$(PackageBuild)' == 'true'">
+    <WindowsPackageType>MSIX</WindowsPackageType>
+    <EnableMsixTooling>true</EnableMsixTooling>
+    <AppxPackageSigningEnabled>false</AppxPackageSigningEnabled>
+    <GenerateAppxPackageOnBuild>true</GenerateAppxPackageOnBuild>
+    <UapAppxPackageBuildMode>StoreUpload</UapAppxPackageBuildMode>
+    <AppxBundle>Never</AppxBundle>
+    <AppxAutoIncrementPackageRevision>false</AppxAutoIncrementPackageRevision>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(PackageBuild)' == 'true'">
+    <AppxManifest Include="Package.appxmanifest" />
+    <Content Include="Assets\**\*.png" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Manifest Include="$(ApplicationManifest)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DaitaiMeter.Core\DaitaiMeter.Core.csproj" />
+    <ProjectReference Include="..\Ff14Dps.Capture\Ff14Dps.Capture.csproj" />
+    <ProjectReference Include="..\Ff14Dps.LogProcessing\Ff14Dps.LogProcessing.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.3231" />
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.7.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Remove="$(NuGetPackageRoot)microsoft.windowsappsdk.foundation\*\include\WindowsAppRuntimeAutoInitializer.cs" />
+    <Compile Remove="$(NuGetPackageRoot)microsoft.windowsappsdk.foundation\*\include\MddBootstrapAutoInitializer.cs" />
+    <Compile Remove="$(NuGetPackageRoot)microsoft.windowsappsdk.foundation\*\include\DeploymentManagerAutoInitializer.cs" />
+    <Compile Remove="$(NuGetPackageRoot)microsoft.windowsappsdk.foundation\*\include\UndockedRegFreeWinRT-AutoInitializer.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="GenerateNuGetLicenses.ps1" />
+  </ItemGroup>
+
+  <!-- モデルは実行ファイルの隣の model フォルダーに置く。リポジトリに無い場合もビルドは止めない。 -->
+  <ItemGroup>
+    <Content Include="$(MSBuildProjectDirectory)\..\..\..\model\best_fp16.onnx" Link="model\best_fp16.onnx" CopyToOutputDirectory="PreserveNewest" Condition="Exists('$(MSBuildProjectDirectory)\..\..\..\model\best_fp16.onnx')" />
+    <Content Include="$(MSBuildProjectDirectory)\..\..\..\model\PP-OCRv6_small_rec_argmax_fp16.onnx" Link="model\PP-OCRv6_small_rec_argmax_fp16.onnx" CopyToOutputDirectory="PreserveNewest" Condition="Exists('$(MSBuildProjectDirectory)\..\..\..\model\PP-OCRv6_small_rec_argmax_fp16.onnx')" />
+    <Content Include="$(MSBuildProjectDirectory)\..\..\..\model\ppocrv6_dict.txt" Link="model\ppocrv6_dict.txt" CopyToOutputDirectory="PreserveNewest" Condition="Exists('$(MSBuildProjectDirectory)\..\..\..\model\ppocrv6_dict.txt')" />
+  </ItemGroup>
+
+  <Target Name="CheckModelFiles" AfterTargets="Build">
+    <Warning Text="[ModelFiles] model\best_fp16.onnx が見つかりません。リポジトリの model フォルダーを確認してください。" Condition="!Exists('$(OutDir)model\best_fp16.onnx')" />
+    <Warning Text="[ModelFiles] model\PP-OCRv6_small_rec_argmax_fp16.onnx が見つかりません。リポジトリの model フォルダーを確認してください。" Condition="!Exists('$(OutDir)model\PP-OCRv6_small_rec_argmax_fp16.onnx')" />
+    <Warning Text="[ModelFiles] model\ppocrv6_dict.txt が見つかりません。リポジトリの model フォルダーを確認してください。" Condition="!Exists('$(OutDir)model\ppocrv6_dict.txt')" />
+  </Target>
+
+  <!-- ネイティブ DLL は vcxproj 側で作る。dotnet build でも通るよう、参照ではなくコピーで拾う。 -->
+  <Target Name="CopyNativeDll" AfterTargets="Build">
+    <Exec Command="powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command &quot;$candidates = @('&quot;$(MSBuildProjectDirectory)\..\..\..\x64\$(Configuration)\ff14dpsdll.dll'&quot;, '&quot;$(MSBuildProjectDirectory)\..\..\x64\$(Configuration)\ff14dpsdll.dll'&quot;) | Where-Object { Test-Path -LiteralPath $_ }; if ($candidates.Count -eq 0) { throw 'ff14dpsdll.dll not found' }; $source = $candidates | ForEach-Object { Get-Item -LiteralPath $_ } | Sort-Object LastWriteTimeUtc -Descending | Select-Object -First 1; $copied = $false; for ($attempt = 1; $attempt -le 20; $attempt++) { try { Copy-Item -LiteralPath $source.FullName -Destination '&quot;$(TargetDir)'&quot; -Force -ErrorAction Stop; $copied = $true; break } catch [System.IO.IOException] { if ($attempt -eq 20) { throw }; Start-Sleep -Milliseconds 250 } }; if ($copied) { Write-Host '[CopyNativeDll]' $source.FullName '-&gt;' '&quot;$(TargetDir)'&quot; }&quot;" />
+  </Target>
+
+  <!--
+    CopyNativeDll は Build の後に走るので、そのままだと MSIX を作る時点で DLL がまだ無い。
+    payload を組み立てる直前に明示的に足す。
+  -->
+  <Target Name="AddNativeDllToAppxPayload" BeforeTargets="_ComputeAppxPackagePayload" DependsOnTargets="CopyNativeDll" Condition="'$(PackageBuild)' == 'true'">
+    <ItemGroup>
+      <AppxPackagePayload Include="$(OutDir)ff14dpsdll.dll" TargetPath="ff14dpsdll.dll" Condition="Exists('$(OutDir)ff14dpsdll.dll')" />
+    </ItemGroup>
+    <Warning Text="[AddNativeDllToAppxPayload] $(OutDir)ff14dpsdll.dll が無いため、MSIX にネイティブ DLL が入りません。" Condition="!Exists('$(OutDir)ff14dpsdll.dll')" />
+  </Target>
+
+  <Target Name="GenerateNuGetLicenseData" BeforeTargets="XamlPreCompile;CoreCompile">
+    <PropertyGroup>
+      <NuGetLicenseDataFile>$(MSBuildProjectDirectory)\$(IntermediateOutputPath)NuGetLicenseData.g.cs</NuGetLicenseDataFile>
+    </PropertyGroup>
+    <Exec Command="powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)\GenerateNuGetLicenses.ps1&quot; -AssetsFile &quot;$(ProjectAssetsFile)&quot; -TargetFramework &quot;$(TargetFramework)&quot; -RuntimeIdentifier &quot;$(RuntimeIdentifier)&quot; -NativePackagesFile &quot;$(MSBuildProjectDirectory)\..\..\packages.config&quot; -NativePackagesDirectory &quot;$(MSBuildProjectDirectory)\..\..\..\packages&quot; -OutputFile &quot;$(NuGetLicenseDataFile)&quot;" />
+    <ItemGroup>
+      <Compile Include="$(NuGetLicenseDataFile)" />
+      <FileWrites Include="$(NuGetLicenseDataFile)" />
+    </ItemGroup>
+  </Target>
+
+</Project>

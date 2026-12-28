@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+	<ProjectConfiguration Include="Debug|x64"><Configuration>Debug</Configuration><Platform>x64</Platform></ProjectConfiguration>
+	<ProjectConfiguration Include="Release|x64"><Configuration>Release</Configuration><Platform>x64</Platform></ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+	<VCProjectVersion>18.0</VCProjectVersion>
+	<ProjectGuid>{3990918E-6C23-407F-A94E-84EAC447946D}</ProjectGuid>
+	<RootNamespace>ocr_sample</RootNamespace>
+	<WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+	<ConfigurationType>Application</ConfigurationType>
+	<PlatformToolset>v145</PlatformToolset>
+	<CharacterSet>Unicode</CharacterSet>
+	<UseDebugLibraries Condition="'$(Configuration)'=='Debug'">true</UseDebugLibraries>
+	<UseDebugLibraries Condition="'$(Configuration)'=='Release'">false</UseDebugLibraries>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <PropertyGroup>
+	<OpenCvDir Condition="'$(OpenCvDir)'==''">$(OPENCV_DIR)</OpenCvDir>
+	<OpenCvLibrary Condition="'$(OpenCvLibrary)'=='' and '$(Configuration)'=='Release'">opencv_world4130.lib</OpenCvLibrary>
+	<OpenCvRuntime Condition="'$(OpenCvRuntime)'=='' and '$(Configuration)'=='Release'">opencv_world4130.dll</OpenCvRuntime>
+	<OpenCvLibrary Condition="'$(OpenCvLibrary)'=='' and '$(Configuration)'=='Debug'">opencv_world4130d.lib</OpenCvLibrary>
+	<OpenCvRuntime Condition="'$(OpenCvRuntime)'=='' and '$(Configuration)'=='Debug'">opencv_world4130d.dll</OpenCvRuntime>
+	<OutDir>$(MSBuildThisFileDirectory)..\..\x64\$(Configuration)\ocr_sample\</OutDir>
+	<IntDir>$(MSBuildThisFileDirectory)..\..\x64\$(Configuration)\ocr_sample_obj\</IntDir>
+	<TargetName Condition="'$(OcrTestBuild)'=='true'">ocr_core_tests</TargetName>
+	<TargetName Condition="'$(OcrVideoBuild)'=='true'">video_worker</TargetName>
+	<TargetName Condition="'$(OcrTrackTestBuild)'=='true'">line_tracker_tests</TargetName>
+	<TargetName Condition="'$(OcrOfflineRowsTestBuild)'=='true'">offline_rows_tests</TargetName>
+	<TargetName Condition="'$(OcrModelIdsTestBuild)'=='true'">model_ids_tests</TargetName>
+	<TargetName Condition="'$(OcrDetectionTrackerTestBuild)'=='true'">detection_tracker_tests</TargetName>
+	<TargetName Condition="'$(OcrLogPipelineTestBuild)'=='true'">log_pipeline_tests</TargetName>
+	<TargetName Condition="'$(OcrLogWorkerBuild)'=='true'">log_worker</TargetName>
+	</PropertyGroup>
+	<ItemDefinitionGroup>
+	<ClCompile>
+	  <WarningLevel>Level3</WarningLevel>
+	  <SDLCheck>true</SDLCheck>
+	  <ConformanceMode>true</ConformanceMode>
+		<LanguageStandard>stdcpp20</LanguageStandard>
+		<AdditionalIncludeDirectories>$(MSBuildThisFileDirectory);$(OpenCvDir)\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+		<AdditionalOptions Condition="'$(OcrOfflineRowsTestBuild)'=='true' or '$(OcrModelIdsTestBuild)'=='true' or '$(OcrDetectionTrackerTestBuild)'=='true' or '$(OcrLogPipelineTestBuild)'=='true' or '$(OcrLogWorkerBuild)'=='true'">/utf-8 %(AdditionalOptions)</AdditionalOptions>
+	</ClCompile>
+	<Link>
+	  <SubSystem>Console</SubSystem>
+	  <AdditionalLibraryDirectories>$(OpenCvDir)\x64\vc17\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+	  <AdditionalDependencies>$(OpenCvLibrary);windowscodecs.lib;ole32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+	</Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+	<ClInclude Include="ocr_core.h" />
+	<ClInclude Include="line_tracker.h" />
+	<ClInclude Include="offline_rows.h" />
+	<ClInclude Include="model_ids.h" />
+	<ClInclude Include="detection_tracker.h" />
+	<ClInclude Include="track_state.h" />
+	<ClInclude Include="log_pipeline.h" />
+	<ClCompile Include="ocr_core.cpp" />
+	<ClCompile Include="line_tracker.cpp" Condition="'$(OcrVideoBuild)'=='true' or '$(OcrTrackTestBuild)'=='true'" />
+	<ClCompile Include="offline_rows.cpp" Condition="'$(OcrOfflineRowsTestBuild)'=='true' or '$(OcrLogPipelineTestBuild)'=='true' or '$(OcrLogWorkerBuild)'=='true'" />
+	<ClCompile Include="track_state.cpp" Condition="'$(OcrLogPipelineTestBuild)'=='true' or '$(OcrLogWorkerBuild)'=='true'" />
+	<ClCompile Include="detection_tracker.cpp" Condition="'$(OcrDetectionTrackerTestBuild)'=='true' or '$(OcrLogPipelineTestBuild)'=='true' or '$(OcrLogWorkerBuild)'=='true'" />
+	<ClCompile Include="log_pipeline.cpp" Condition="'$(OcrLogPipelineTestBuild)'=='true' or '$(OcrLogWorkerBuild)'=='true'" />
+	<ClCompile Include="video_worker.cpp" Condition="'$(OcrVideoBuild)'=='true'" />
+	<ClCompile Include="log_worker.cpp" Condition="'$(OcrLogWorkerBuild)'=='true'" />
+	<ClCompile Include="ocr_sample.cpp" Condition="'$(OcrTestBuild)'!='true' and '$(OcrVideoBuild)'!='true' and '$(OcrTrackTestBuild)'!='true' and '$(OcrOfflineRowsTestBuild)'!='true' and '$(OcrModelIdsTestBuild)'!='true' and '$(OcrDetectionTrackerTestBuild)'!='true' and '$(OcrLogPipelineTestBuild)'!='true' and '$(OcrLogWorkerBuild)'!='true'" />
+	<ClCompile Include="..\tests\ocr_core_tests.cpp" Condition="'$(OcrTestBuild)'=='true'" />
+	<ClCompile Include="..\tests\line_tracker_tests.cpp" Condition="'$(OcrTrackTestBuild)'=='true'" />
+	<ClCompile Include="..\tests\offline_rows_tests.cpp" Condition="'$(OcrOfflineRowsTestBuild)'=='true'" />
+	<ClCompile Include="..\tests\model_ids_tests.cpp" Condition="'$(OcrModelIdsTestBuild)'=='true'" />
+	<ClCompile Include="..\tests\detection_tracker_tests.cpp" Condition="'$(OcrDetectionTrackerTestBuild)'=='true'" />
+	<ClCompile Include="..\tests\log_pipeline_tests.cpp" Condition="'$(OcrLogPipelineTestBuild)'=='true'" />
+	<None Include="$(OpenCvDir)\x64\vc17\bin\$(OpenCvRuntime)">
+	  <Link>$(OpenCvRuntime)</Link>
+	  <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+	</None>
+  </ItemGroup>
+  <Target Name="ValidateOpenCv" BeforeTargets="PrepareForBuild">
+	<Error Condition="'$(OpenCvDir)' == '' or !Exists('$(OpenCvDir)\include\opencv2\core.hpp') or !Exists('$(OpenCvDir)\x64\vc17\lib\$(OpenCvLibrary)') or !Exists('$(OpenCvDir)\x64\vc17\bin\$(OpenCvRuntime)')" Text="OpenCV not found. Set OpenCvDir (or OPENCV_DIR) to the OpenCV install directory and, if needed, OpenCvLibrary and OpenCvRuntime." />
+  </Target>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

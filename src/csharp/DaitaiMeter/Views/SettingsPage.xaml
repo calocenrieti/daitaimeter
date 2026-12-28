@@ -1,0 +1,241 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="DaitaiMeter.Views.SettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <Page.Resources>
+        <Style x:Key="CardStyle" TargetType="Border">
+            <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
+            <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="16" />
+        </Style>
+        <Style x:Key="SectionHeaderStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style x:Key="NoteStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Opacity" Value="0.7" />
+        </Style>
+    </Page.Resources>
+
+    <ScrollViewer Padding="16" VerticalScrollBarVisibility="Auto">
+        <StackPanel
+            MaxWidth="760"
+            HorizontalAlignment="Left"
+            Spacing="12">
+
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel Spacing="10">
+                    <TextBlock Style="{StaticResource SectionHeaderStyle}" Text="キャプチャ" />
+                    <TextBlock
+                        Style="{StaticResource NoteStyle}"
+                        Text="バトルログの範囲を画面から読み取ります。範囲と FPS は保存され、次回起動時に読み込まれます。"
+                        TextWrapping="Wrap" />
+
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button
+                            x:Name="FindWindowButton"
+                            Click="OnFindWindowClick"
+                            Content="FF14 のウィンドウを探す" />
+                        <Button
+                            x:Name="PickRegionButton"
+                            Click="OnPickRegionClick"
+                            Content="範囲をマウスで選ぶ"
+                            IsEnabled="False" />
+                        <Button
+                            x:Name="UseFullWindowButton"
+                            Click="OnUseFullWindowClick"
+                            Content="ウィンドウ全体を使う"
+                            IsEnabled="False" />
+                    </StackPanel>
+                    <TextBlock
+                        x:Name="WindowStatusText"
+                        Style="{StaticResource NoteStyle}"
+                        Text="未確認"
+                        TextWrapping="Wrap" />
+
+                    <Grid ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <NumberBox
+                            x:Name="RegionXBox"
+                            Header="X"
+                            Maximum="100000"
+                            Minimum="0"
+                            SpinButtonPlacementMode="Compact"
+                            ValueChanged="OnRegionChanged" />
+                        <NumberBox
+                            x:Name="RegionYBox"
+                            Grid.Column="1"
+                            Header="Y"
+                            Maximum="100000"
+                            Minimum="0"
+                            SpinButtonPlacementMode="Compact"
+                            ValueChanged="OnRegionChanged" />
+                        <NumberBox
+                            x:Name="RegionWidthBox"
+                            Grid.Column="2"
+                            Header="幅"
+                            Maximum="100000"
+                            Minimum="0"
+                            SpinButtonPlacementMode="Compact"
+                            ValueChanged="OnRegionChanged" />
+                        <NumberBox
+                            x:Name="RegionHeightBox"
+                            Grid.Column="3"
+                            Header="高さ"
+                            Maximum="100000"
+                            Minimum="0"
+                            SpinButtonPlacementMode="Compact"
+                            ValueChanged="OnRegionChanged" />
+                    </Grid>
+
+                    <NumberBox
+                        x:Name="FpsBox"
+                        Header="キャプチャ FPS"
+                        Maximum="240"
+                        Minimum="1"
+                        SpinButtonPlacementMode="Compact"
+                        ValueChanged="OnFpsChanged" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel Spacing="10">
+                    <TextBlock Style="{StaticResource SectionHeaderStyle}" Text="GPU (Windows ML)" />
+                    <TextBlock
+                        Style="{StaticResource NoteStyle}"
+                        Text="起動時に Windows ML を調べ、使える実行プロバイダーを優先順に試します。GPU があれば検出も OCR も GPU で動かし、無ければ CPU に落ちます。"
+                        TextWrapping="Wrap" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Click="OnRefreshGpuClick" Content="もう一度調べる" />
+                    </StackPanel>
+                    <TextBlock
+                        x:Name="GpuReportText"
+                        FontFamily="Consolas"
+                        FontSize="12"
+                        IsTextSelectionEnabled="True"
+                        TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel Spacing="10">
+                    <TextBlock Style="{StaticResource SectionHeaderStyle}" Text="表示する名前" />
+                    <TextBlock
+                        Style="{StaticResource NoteStyle}"
+                        Text="未登録のあいだは全員を Player A、Player B … と匿名で表示します。名前を登録すると、その人だけ名前で表示します。OCR の読み違いは 90% 以上の一致で同じ人とみなします。"
+                        TextWrapping="Wrap" />
+
+                    <Grid ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox
+                            x:Name="DisplayNameBox"
+                            MaxLength="32"
+                            PlaceholderText="キャラクター名" />
+                        <Button
+                            x:Name="SaveDisplayNameButton"
+                            Grid.Column="1"
+                            Click="OnSaveDisplayNameClick"
+                            Content="保存"
+                            Style="{StaticResource AccentButtonStyle}" />
+                    </Grid>
+                    <TextBlock
+                        x:Name="DisplayNameStatusText"
+                        Style="{StaticResource NoteStyle}"
+                        TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel Spacing="10">
+                    <TextBlock Style="{StaticResource SectionHeaderStyle}" Text="表示" />
+                    <CheckBox
+                        x:Name="AlwaysOnTopCheck"
+                        Click="OnAlwaysOnTopClick"
+                        Content="常に手前に表示する" />
+                    <CheckBox
+                        x:Name="ShowDetailsCheck"
+                        Click="OnShowDetailsClick"
+                        Content="詳細 (登録者以外のメンバー) を開いたままにする" />
+                </StackPanel>
+            </Border>
+
+            <Border x:Name="DebugSettingsCard" Style="{StaticResource CardStyle}">
+                <StackPanel Spacing="10">
+                    <TextBlock Style="{StaticResource SectionHeaderStyle}" Text="デバッグ" />
+                    <TextBlock
+                        Style="{StaticResource NoteStyle}"
+                        Text="開発用の設定です。Release ビルドでは表示されず、保存内容も利用しません。計測した内容にはプレイヤー名が含まれる場合があります。"
+                        TextWrapping="Wrap" />
+                    <CheckBox
+                        x:Name="SaveRawLogsCheck"
+                        Click="OnSaveRawLogsClick"
+                        Content="OCR 直後の raw log を保存する" />
+                    <CheckBox
+                        x:Name="SaveDpsCalculationTextCheck"
+                        Click="OnSaveDpsCalculationTextClick"
+                        Content="DPS 計算に利用したテキストを保存する" />
+                    <CheckBox
+                        x:Name="SaveDebugVideoCheck"
+                        Click="OnSaveDebugVideoClick"
+                        Content="キャプチャ動画、YOLO注釈動画、OCR注釈動画を保存する (15 FPS)" />
+                    <NumberBox
+                        x:Name="OcrCropMarginBox"
+                        Header="YOLO bbox の OCR 余白 (px)"
+                        Maximum="16"
+                        Minimum="0"
+                        SpinButtonPlacementMode="Compact"
+                        ValueChanged="OnOcrCropMarginChanged" />
+                    <CheckBox
+                        x:Name="DisablePlayerAnonymizationCheck"
+                        Click="OnDisablePlayerAnonymizationClick"
+                        Content="プレイヤー名を匿名化しない" />
+                    <Button
+                        Click="OnReplayClick"
+                        Style="{StaticResource AccentButtonStyle}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <SymbolIcon Symbol="Video" />
+                            <TextBlock Text="動画リプレイ" />
+                        </StackPanel>
+                    </Button>
+                    <TextBlock
+                        x:Name="DebugLogDirectoryText"
+                        Style="{StaticResource NoteStyle}"
+                        IsTextSelectionEnabled="True"
+                        TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel Spacing="10">
+                    <TextBlock Style="{StaticResource SectionHeaderStyle}" Text="情報" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Click="OnAboutClick" Content="だいたいめーたーについて" />
+                        <Button Click="OnLicenseClick" Content="ライセンス" />
+                        <Button Click="OnDonationClick" Content="寄付" />
+                        <Button Click="OnGitHubClick" Content="GitHub" />
+                    </StackPanel>
+                    <TextBlock
+                        x:Name="VersionText"
+                        Style="{StaticResource NoteStyle}"
+                        TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

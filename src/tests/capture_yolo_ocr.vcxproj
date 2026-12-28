@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+	<ProjectConfiguration Include="Release|x64"><Configuration>Release</Configuration><Platform>x64</Platform></ProjectConfiguration>
+	<ProjectConfiguration Include="Debug|x64"><Configuration>Debug</Configuration><Platform>x64</Platform></ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals"><VCProjectVersion>18.0</VCProjectVersion><ProjectGuid>{CC4F7415-72F8-45E3-9192-C396D2BA3818}</ProjectGuid><WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion></PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration"><ConfigurationType>Application</ConfigurationType><PlatformToolset>v145</PlatformToolset><CharacterSet>Unicode</CharacterSet><UseDebugLibraries Condition="'$(Configuration)'=='Debug'">true</UseDebugLibraries><UseDebugLibraries Condition="'$(Configuration)'=='Release'">false</UseDebugLibraries></PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <PropertyGroup>
+	<OpenCvDir Condition="'$(OpenCvDir)'==''">$(OPENCV_DIR)</OpenCvDir>
+	<OpenCvLibrary Condition="'$(OpenCvLibrary)'=='' and '$(Configuration)'=='Release'">opencv_world4130.lib</OpenCvLibrary>
+	<OpenCvRuntime Condition="'$(OpenCvRuntime)'=='' and '$(Configuration)'=='Release'">opencv_world4130.dll</OpenCvRuntime>
+	<OpenCvLibrary Condition="'$(OpenCvLibrary)'=='' and '$(Configuration)'=='Debug'">opencv_world4130d.lib</OpenCvLibrary>
+	<OpenCvRuntime Condition="'$(OpenCvRuntime)'=='' and '$(Configuration)'=='Debug'">opencv_world4130d.dll</OpenCvRuntime>
+	<OutDir>$(MSBuildThisFileDirectory)..\..\x64\$(Configuration)\capture_yolo_ocr\</OutDir>
+	<IntDir>$(MSBuildThisFileDirectory)..\..\x64\$(Configuration)\capture_yolo_ocr_obj\</IntDir>
+	<TargetName>ffxiv_dx11</TargetName>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+	<ClCompile><WarningLevel>Level3</WarningLevel><SDLCheck>true</SDLCheck><ConformanceMode>true</ConformanceMode><LanguageStandard>stdcpp20</LanguageStandard><AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions><PreprocessorDefinitions>CAPTURE_OCR_INTEGRATION;%(PreprocessorDefinitions)</PreprocessorDefinitions><AdditionalIncludeDirectories>$(OpenCvDir)\include;$(MSBuildThisFileDirectory)..\ocr;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories></ClCompile>
+	<Link><SubSystem>Console</SubSystem><AdditionalLibraryDirectories>$(OpenCvDir)\x64\vc17\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories><AdditionalDependencies>$(OpenCvLibrary);d3d11.lib;d3d12.lib;d3dcompiler.lib;dxgi.lib;user32.lib;gdi32.lib;windowscodecs.lib;ole32.lib;%(AdditionalDependencies)</AdditionalDependencies></Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+	<ClCompile Include="capture_gpu_interop.cpp" /><ClCompile Include="..\ocr\ocr_core.cpp" />
+	<None Include="$(OpenCvDir)\x64\vc17\bin\$(OpenCvRuntime)"><Link>$(OpenCvRuntime)</Link><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory></None>
+  </ItemGroup>
+  <Target Name="ValidateOpenCv" BeforeTargets="PrepareForBuild"><Error Condition="'$(OpenCvDir)'=='' or !Exists('$(OpenCvDir)\include\opencv2\core.hpp') or !Exists('$(OpenCvDir)\x64\vc17\lib\$(OpenCvLibrary)') or !Exists('$(OpenCvDir)\x64\vc17\bin\$(OpenCvRuntime)')" Text="OpenCV not found. Set OpenCvDir (or OPENCV_DIR)." /></Target>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

@@ -1,0 +1,18 @@
+<Project>
+  <!--
+    Windows ML パッケージは packages.config のバージョンに追従させる。
+    NuGet でパッケージを更新してもここを書き換える必要はない。
+  -->
+  <PropertyGroup Condition="Exists('$(MSBuildThisFileDirectory)src\packages.config')">
+	<WindowsMLPackageVersion>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)src\packages.config')), 'Microsoft\.Windows\.AI\.MachineLearning"\s+version="([^"]+)"').Groups[1].Value)</WindowsMLPackageVersion>
+  </PropertyGroup>
+  <PropertyGroup>
+	<WindowsMLPackageDir>$(MSBuildThisFileDirectory)packages\Microsoft.Windows.AI.MachineLearning.$(WindowsMLPackageVersion)</WindowsMLPackageDir>
+  </PropertyGroup>
+  <Import Project="$(WindowsMLPackageDir)\build\native\Microsoft.Windows.AI.MachineLearning.props" Condition="'$(Platform)' == 'x64' and '$(MSBuildProjectExtension)' == '.vcxproj' and Exists('$(WindowsMLPackageDir)\build\native\Microsoft.Windows.AI.MachineLearning.props')" />
+  <ItemDefinitionGroup>
+	<ClCompile>
+	  <AdditionalIncludeDirectories>$(MSBuildThisFileDirectory)src;$(MSBuildThisFileDirectory)src\capture;$(MSBuildThisFileDirectory)src\dll;$(MSBuildThisFileDirectory)src\winml;$(MSBuildThisFileDirectory)src\ocr;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+	</ClCompile>
+  </ItemDefinitionGroup>
+</Project>

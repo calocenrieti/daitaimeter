@@ -1,0 +1,42 @@
+# ビルド出力（ソリューション直下と、プロジェクト単体ビルド時の src 直下の両方）
+x64/
+Win32/
+Debug/
+Release/
+ff14dpsdll/
+*.obj
+*.pdb
+*.ilk
+*.exp
+*.iobj
+*.ipdb
+*.tlog
+*.recipe
+*.lastbuildstate
+*.log
+
+# Visual Studio
+/.vs/
+*.user
+*.suo
+*.VC.db
+*.VC.opendb
+
+# .NET のビルド出力
+[Bb]in/
+[Oo]bj/
+**/AppPackages/
+
+# NuGet 復元先
+/packages/
+
+# Python
+__pycache__/
+*.pyc
+
+# ローカルの作業用ファイル。スクリプトだけを残し、抽出画像・ログ・録画は公開しない
+/session-state/*
+!/session-state/files/
+/session-state/files/*
+!/session-state/files/*.py
+/sample/*.mp4

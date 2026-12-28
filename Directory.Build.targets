@@ -1,0 +1,6 @@
+<Project>
+  <Import Project="$(WindowsMLPackageDir)\build\native\Microsoft.Windows.AI.MachineLearning.targets" Condition="'$(Platform)' == 'x64' and '$(MSBuildProjectExtension)' == '.vcxproj' and Exists('$(WindowsMLPackageDir)\build\native\Microsoft.Windows.AI.MachineLearning.targets')" />
+  <Target Name="EnsureWindowsMLPackageRestored" BeforeTargets="PrepareForBuild" Condition="'$(Platform)' == 'x64' and '$(MSBuildProjectExtension)' == '.vcxproj'">
+	<Error Condition="!Exists('$(WindowsMLPackageDir)\build\native\Microsoft.Windows.AI.MachineLearning.props') or !Exists('$(WindowsMLPackageDir)\build\native\Microsoft.Windows.AI.MachineLearning.targets')" Text="Windows ML package is missing. Restore packages.config before building x64." />
+  </Target>
+</Project>

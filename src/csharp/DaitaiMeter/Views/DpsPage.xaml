@@ -1,0 +1,222 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="DaitaiMeter.Views.DpsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:vm="using:DaitaiMeter.ViewModels"
+    mc:Ignorable="d">
+
+    <Page.Resources>
+        <Style x:Key="ToolbarButtonStyle" TargetType="Button">
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="MinHeight" Value="40" />
+            <Setter Property="Padding" Value="14,8" />
+        </Style>
+        <Style x:Key="ToolbarToggleButtonStyle" TargetType="ToggleButton">
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="MinHeight" Value="40" />
+            <Setter Property="Padding" Value="14,8" />
+        </Style>
+        <DataTemplate x:Key="DpsRowTemplate" x:DataType="vm:DpsRowViewModel">
+            <Grid>
+                <Grid
+                    Padding="0,4"
+                    ColumnSpacing="12"
+                    Visibility="{x:Bind RowVisibility, Mode=OneWay}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="160" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="90" />
+                    <ColumnDefinition Width="90" />
+                    <ColumnDefinition Width="110" />
+                </Grid.ColumnDefinitions>
+                <TextBlock
+                    VerticalAlignment="Center"
+                    FontWeight="{x:Bind LabelWeight, Mode=OneWay}"
+                    Text="{x:Bind Label, Mode=OneWay}"
+                    TextTrimming="CharacterEllipsis" />
+                <ProgressBar
+                    Grid.Column="1"
+                    Height="14"
+                    VerticalAlignment="Center"
+                    Foreground="{x:Bind BarBrush, Mode=OneWay}"
+                    Maximum="100"
+                    Minimum="0"
+                    Value="{x:Bind Percent, Mode=OneWay}" />
+                <TextBlock
+                    Grid.Column="2"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Center"
+                    FontFamily="Consolas"
+                    Text="{x:Bind DpsText, Mode=OneWay}" />
+                <TextBlock
+                    Grid.Column="3"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Center"
+                    FontFamily="Consolas"
+                    Opacity="0.7"
+                    Text="{x:Bind PeakDpsText, Mode=OneWay}" />
+                <TextBlock
+                    Grid.Column="4"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Center"
+                    FontFamily="Consolas"
+                    Opacity="0.7"
+                    Text="{x:Bind DamageText, Mode=OneWay}" />
+                </Grid>
+            </Grid>
+        </DataTemplate>
+    </Page.Resources>
+
+    <Grid Padding="16" RowSpacing="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Border
+            Padding="10"
+            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1"
+            CornerRadius="12">
+            <Grid ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button Click="OnResetClick" Style="{StaticResource ToolbarButtonStyle}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <SymbolIcon Symbol="Refresh" />
+                            <TextBlock Text="ダメージをリセット" />
+                        </StackPanel>
+                    </Button>
+                    <ToggleButton
+                        x:Name="DetailsToggle"
+                        Click="OnDetailsClick"
+                        Style="{StaticResource ToolbarToggleButtonStyle}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <SymbolIcon Symbol="ViewAll" />
+                            <TextBlock Text="詳細" />
+                        </StackPanel>
+                    </ToggleButton>
+                    <Border
+                        Padding="10,4"
+                        Background="{ThemeResource LayerFillColorDefaultBrush}"
+                        CornerRadius="8">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <SymbolIcon Symbol="People" />
+                            <TextBlock VerticalAlignment="Center" Text="人数" />
+                            <TextBox
+                                x:Name="PartySizeTextBox"
+                                Width="64"
+                                HorizontalContentAlignment="Center"
+                                InputScope="Number"
+                                KeyDown="OnPartySizeKeyDown"
+                                LostFocus="OnPartySizeLostFocus"
+                                Text="8" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                    <ToggleButton
+                        x:Name="AlwaysOnTopToggle"
+                        Click="OnAlwaysOnTopClick"
+                        Style="{StaticResource ToolbarToggleButtonStyle}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <SymbolIcon Symbol="Pin" />
+                            <TextBlock Text="最前面" />
+                        </StackPanel>
+                    </ToggleButton>
+                    <Button
+                        x:Name="ThemeButton"
+                        Width="44"
+                        Click="OnThemeClick"
+                        ToolTipService.ToolTip="ライト／ダークテーマを切り替え">
+                        <FontIcon x:Name="ThemeIcon" Glyph="&#xE706;" />
+                    </Button>
+                    <Button Click="OnOpenSettingsClick" Style="{StaticResource ToolbarButtonStyle}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <SymbolIcon Symbol="Setting" />
+                            <TextBlock Text="キャプチャ設定" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <StackPanel Grid.Row="1" Spacing="2">
+            <TextBlock
+                x:Name="StatusText"
+                Opacity="0.85"
+                Text="起動準備中…"
+                TextWrapping="Wrap" />
+            <TextBlock
+                x:Name="SummaryText"
+                FontSize="12"
+                Opacity="0.6"
+                TextWrapping="Wrap" />
+        </StackPanel>
+
+        <Grid Grid.Row="2" ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" MinWidth="520" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Grid RowSpacing="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <Grid Padding="0,0,0,4" ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="160" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="90" />
+                        <ColumnDefinition Width="90" />
+                        <ColumnDefinition Width="110" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="2" HorizontalAlignment="Right" Opacity="0.6" Text="DPS" />
+                    <TextBlock Grid.Column="3" HorizontalAlignment="Right" Opacity="0.6" Text="最大DPS" />
+                    <TextBlock Grid.Column="4" HorizontalAlignment="Right" Opacity="0.6" Text="累積ダメージ" />
+                </Grid>
+                <ScrollViewer Grid.Row="1" HorizontalScrollMode="Disabled" VerticalScrollBarVisibility="Auto">
+                    <ItemsRepeater x:Name="RowsRepeater" ItemTemplate="{StaticResource DpsRowTemplate}">
+                        <ItemsRepeater.Layout>
+                            <StackLayout Spacing="0" />
+                        </ItemsRepeater.Layout>
+                    </ItemsRepeater>
+                </ScrollViewer>
+            </Grid>
+            <Border
+                x:Name="ReplayPanel"
+                Grid.Column="1"
+                Width="600"
+                Height="338"
+                MaxHeight="420"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1"
+                CornerRadius="10"
+                Visibility="Collapsed">
+                <MediaPlayerElement
+                    x:Name="ReplayPlayer"
+                    AreTransportControlsEnabled="True"
+                    AutoPlay="False"
+                    Stretch="Uniform" />
+            </Border>
+        </Grid>
+
+        <TextBlock
+            Grid.Row="3"
+            FontSize="12"
+            Opacity="0.5"
+            Text="DOT / HOT はバトルログに残らないため、継続ダメージは集計に含まれません。読み取りは OCR のため数値はぶれます。"
+            TextWrapping="Wrap" />
+    </Grid>
+</Page>

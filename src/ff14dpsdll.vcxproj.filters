@@ -1,0 +1,597 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Native">
+      <UniqueIdentifier>{cfe94e41-00ff-5b05-96b5-2f19042b37a8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Native\Capture">
+      <UniqueIdentifier>{d67b8f06-a52b-5adf-bbbb-6d1801e2aeb3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Native\DLL">
+      <UniqueIdentifier>{9c26c92f-7428-5eb5-b1df-0bf3165ea1f9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Native\OCR">
+      <UniqueIdentifier>{0b092786-fbfc-5e1a-8650-7b84a71c6314}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Native\OCR\Projects">
+      <UniqueIdentifier>{b71e3f62-98d5-5b82-b5fc-6688e78c0fd3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Native\OCR\Tools">
+      <UniqueIdentifier>{83a070d5-3087-5baa-bb0a-c194d562be2d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Native\Windows ML">
+      <UniqueIdentifier>{3b20a679-ad1a-582d-8b43-fcd73d27ffe1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Tests">
+      <UniqueIdentifier>{196a3c69-d5bb-5125-8f0b-c1009f3f6005}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Tests\Native">
+      <UniqueIdentifier>{25128457-2621-53b7-8ff2-6fa70ee14559}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Tests\Projects">
+      <UniqueIdentifier>{b84af442-5d25-5745-9109-f29ca9817d0a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Tests\Python">
+      <UniqueIdentifier>{db1bf2f0-e3e5-5e6a-a438-c63c28605dcf}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Dependencies">
+      <UniqueIdentifier>{a284418e-18d7-5b9b-8d1f-1efadad67d5f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Dependencies\Windows ML">
+      <UniqueIdentifier>{67f189dd-a539-5c63-9fd5-cfe2347a80c9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Models">
+      <UniqueIdentifier>{8ac2e050-35cd-5d20-af09-a80f4718c9b2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Samples">
+      <UniqueIdentifier>{24f864fa-3130-5d82-a609-34e45ea58230}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Diagnostics">
+      <UniqueIdentifier>{8ac1a9f9-ae5c-557a-97fc-03cafb52121d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Diagnostics\Scripts">
+      <UniqueIdentifier>{8f5edb38-d5ee-5c92-ad9b-8457e1c7c217}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Documentation">
+      <UniqueIdentifier>{5db71f8a-269e-53e4-9d11-85882d8567e9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Build">
+      <UniqueIdentifier>{7411f362-00b5-5bea-9811-cfbe67042787}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="capture\capture_api.h">
+      <Filter>Native\Capture</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="capture\capture_internal.h">
+      <Filter>Native\Capture</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="capture\log_queue.h">
+      <Filter>Native\Capture</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="dll\framework.h">
+      <Filter>Native\DLL</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="capture\frame_rate_limiter.h">
+      <Filter>Native\Capture</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="ocr\detection_tracker.h">
+      <Filter>Native\OCR</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="ocr\ep_auto.h">
+      <Filter>Native\OCR</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="ocr\ep_priority.h">
+      <Filter>Native\OCR</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="ocr\ep_select.h">
+      <Filter>Native\OCR</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="ocr\inference.h">
+      <Filter>Native\OCR</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="ocr\line_tracker.h">
+      <Filter>Native\OCR</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="ocr\log_pipeline.h">
+      <Filter>Native\OCR</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="ocr\model_ids.h">
+      <Filter>Native\OCR</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="ocr\ocr_core.h">
+      <Filter>Native\OCR</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="ocr\offline_rows.h">
+      <Filter>Native\OCR</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="ocr\track_state.h">
+      <Filter>Native\OCR</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="dll\pch.h">
+      <Filter>Native\DLL</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="tests\capture_yolo_ocr.h">
+      <Filter>Tests\Native</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="tests\gpu_ocr_preprocess.h">
+      <Filter>Tests\Native</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="tests\gpu_preprocess_check.h">
+      <Filter>Tests\Native</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="tests\gpu_submit_wait.h">
+      <Filter>Tests\Native</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="tests\gpu_yolo_inference.h">
+      <Filter>Tests\Native</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="tests\yolo_rows.h">
+      <Filter>Tests\Native</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="winml\winml_headers.h">
+      <Filter>Native\Windows ML</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="capture\capture.cpp">
+      <Filter>Native\Capture</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="dll\dllmain.cpp">
+      <Filter>Native\DLL</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="dll\ocr_session.cpp">
+      <Filter>Native\DLL</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="ocr\detection_tracker.cpp">
+      <Filter>Native\OCR</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="ocr\ep_probe.cpp">
+      <Filter>Native\OCR</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="ocr\inference.cpp">
+      <Filter>Native\OCR</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="ocr\line_tracker.cpp">
+      <Filter>Native\OCR</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="ocr\log_pipeline.cpp">
+      <Filter>Native\OCR</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="ocr\log_worker.cpp">
+      <Filter>Native\OCR</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="ocr\ocr_core.cpp">
+      <Filter>Native\OCR</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="ocr\ocr_sample.cpp">
+      <Filter>Native\OCR</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="ocr\offline_rows.cpp">
+      <Filter>Native\OCR</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="ocr\track_state.cpp">
+      <Filter>Native\OCR</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="ocr\video_worker.cpp">
+      <Filter>Native\OCR</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="dll\pch.cpp">
+      <Filter>Native\DLL</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="tests\capture_gpu_interop.cpp">
+      <Filter>Tests\Native</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="tests\capture_smoke.cpp">
+      <Filter>Tests\Native</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="tests\detection_tracker_tests.cpp">
+      <Filter>Tests\Native</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="tests\ep_priority_tests.cpp">
+      <Filter>Tests\Native</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="tests\frame_rate_tests.cpp">
+      <Filter>Tests\Native</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="tests\gpu_submit_wait_tests.cpp">
+      <Filter>Tests\Native</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="tests\gpu_yolo_probe.cpp">
+      <Filter>Tests\Native</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="tests\inference_check.cpp">
+      <Filter>Tests\Native</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="tests\line_tracker_tests.cpp">
+      <Filter>Tests\Native</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="tests\model_ids_tests.cpp">
+      <Filter>Tests\Native</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="tests\ocr_core_tests.cpp">
+      <Filter>Tests\Native</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="tests\offline_rows_tests.cpp">
+      <Filter>Tests\Native</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="tests\track_state_tests.cpp">
+      <Filter>Tests\Native</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="tests\winml_headers_compile.cpp">
+      <Filter>Tests\Native</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="tests\yolo_rows_tests.cpp">
+      <Filter>Tests\Native</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\model\best_fp16.onnx">
+      <Filter>Models</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\model\PP-OCRv6_small_rec_argmax_fp16.onnx">
+      <Filter>Models</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\Directory.Build.props">
+      <Filter>Build</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\Directory.Build.targets">
+      <Filter>Build</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\dps_ocr_spec.md">
+      <Filter>Documentation</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\model\PP-OCRv6_small_rec_fp16.onnx">
+      <Filter>Models</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="ocr\ep_probe.vcxproj">
+      <Filter>Native\OCR\Projects</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="ocr\ep_smoke.py">
+      <Filter>Native\OCR\Tools</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="ocr\evaluate_sends.py">
+      <Filter>Native\OCR\Tools</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="ocr\evaluate_video.py">
+      <Filter>Native\OCR\Tools</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="ocr\log_replay.py">
+      <Filter>Native\OCR\Tools</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="ocr\make_argmax_model.py">
+      <Filter>Native\OCR\Tools</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="ocr\ocr_sample.vcxproj">
+      <Filter>Native\OCR\Projects</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="ocr\video_ocr.py">
+      <Filter>Native\OCR\Tools</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\OCR_DESIGN.md">
+      <Filter>Documentation</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="packages.config">
+      <Filter>Build</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\PROJECT_STATUS.md">
+      <Filter>Documentation</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\README.md">
+      <Filter>Documentation</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\session-state\files\compare_timestamp_runs.py">
+      <Filter>Diagnostics\Scripts</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\session-state\files\make_timestamp_review.py">
+      <Filter>Diagnostics\Scripts</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\session-state\files\replay_yolo_tracking.py">
+      <Filter>Diagnostics\Scripts</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\session-state\files\sample_yolo_ocr.py">
+      <Filter>Diagnostics\Scripts</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\session-state\files\video_tracking.py">
+      <Filter>Diagnostics\Scripts</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\session-state\files\video_tracking_test.py">
+      <Filter>Diagnostics\Scripts</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\session-state\files\video_yolo_report.py">
+      <Filter>Diagnostics\Scripts</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\session-state\files\video_yolo_report_test.py">
+      <Filter>Diagnostics\Scripts</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\session-state\files\video_yolo_trial.py">
+      <Filter>Diagnostics\Scripts</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\session-state\files\video_yolo_trial_test.py">
+      <Filter>Diagnostics\Scripts</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\session-state\files\wrap_rules.py">
+      <Filter>Diagnostics\Scripts</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\session-state\files\wrap_rules_test.py">
+      <Filter>Diagnostics\Scripts</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="tests\capture_gpu_interop.vcxproj">
+      <Filter>Tests\Projects</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="tests\capture_yolo_ocr.vcxproj">
+      <Filter>Tests\Projects</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="tests\capture_yolo_ocr_test.py">
+      <Filter>Tests\Python</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="tests\ep_priority_tests.vcxproj">
+      <Filter>Tests\Projects</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="tests\ep_smoke_test.py">
+      <Filter>Tests\Python</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="tests\evaluate_video_test.py">
+      <Filter>Tests\Python</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="tests\gpu_submit_wait_tests.vcxproj">
+      <Filter>Tests\Projects</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="tests\gpu_yolo_compare.py">
+      <Filter>Tests\Python</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="tests\gpu_yolo_compare_test.py">
+      <Filter>Tests\Python</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="tests\gpu_yolo_probe.vcxproj">
+      <Filter>Tests\Projects</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="tests\inference_check.vcxproj">
+      <Filter>Tests\Projects</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="tests\ocr_sample_test.py">
+      <Filter>Tests\Python</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="tests\offline_rows_tests.vcxproj">
+      <Filter>Tests\Projects</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="tests\rfdetr_onnx_test.py">
+      <Filter>Tests\Python</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="tests\track_state_tests.vcxproj">
+      <Filter>Tests\Projects</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="tests\video_ocr_test.py">
+      <Filter>Tests\Python</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="tests\yolo_rows_tests.vcxproj">
+      <Filter>Tests\Projects</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="..\sample\image.png">
+      <Filter>Samples</Filter>
+    </Image>
+  </ItemGroup>
+  <ItemGroup>
+    <Media Include="..\sample\wol_20261128110751294.mp4">
+      <Filter>Samples</Filter>
+    </Media>
+  </ItemGroup>
+  <ItemGroup>
+    <Text Include="..\model\ppocrv6_dict.txt">
+      <Filter>Models</Filter>
+    </Text>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="$(_WindowsMLLocalNativePath)\onnxruntime.dll">
+      <Filter>Dependencies\Windows ML</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="$(_WindowsMLLocalNativePath)\Microsoft.Windows.AI.MachineLearning.dll">
+      <Filter>Dependencies\Windows ML</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="$(_WindowsMLLocalNativePath)\DirectML.dll">
+      <Filter>Dependencies\Windows ML</Filter>
+    </None>
+  </ItemGroup>
+</Project>

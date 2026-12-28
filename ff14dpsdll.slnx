@@ -1,0 +1,65 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Folder Name="/Native/OCR Tools/">
+    <Project Path="src/ocr/ep_probe.vcxproj" Id="7a59dbac-72e8-4d4d-a5cf-2ede3f9c3590">
+      <Build Solution="*|x86" Project="false" />
+    </Project>
+    <Project Path="src/ocr/ocr_sample.vcxproj" Id="3990918e-6c23-407f-a94e-84eac447946d">
+      <Build Solution="*|x86" Project="false" />
+      <Build Solution="*|x64" Project="false" />
+    </Project>
+  </Folder>
+  <Folder Name="/Native/Tests/">
+    <Project Path="src/tests/capture_gpu_interop.vcxproj" Id="5a21a8eb-7289-4b93-8f26-422bf5529314">
+      <Build Solution="*|x86" Project="false" />
+    </Project>
+    <Project Path="src/tests/capture_yolo_ocr.vcxproj" Id="cc4f7415-72f8-45e3-9192-c396d2ba3818">
+      <Build Solution="*|x86" Project="false" />
+      <Build Solution="*|x64" Project="false" />
+    </Project>
+    <Project Path="src/tests/ep_priority_tests.vcxproj" Id="058c7bd8-4acb-4afa-a87e-35c9b89f8f56">
+      <Build Solution="*|x86" Project="false" />
+    </Project>
+    <Project Path="src/tests/gpu_submit_wait_tests.vcxproj" Id="86bbfdc4-8329-4660-b1e5-b5a6d879eea9">
+      <Build Solution="*|x86" Project="false" />
+    </Project>
+    <Project Path="src/tests/gpu_yolo_probe.vcxproj" Id="e935778e-d742-480d-b4f1-165a23fea45c">
+      <Build Solution="*|x86" Project="false" />
+    </Project>
+    <Project Path="src/tests/inference_check.vcxproj" Id="7b1e4c2a-9d63-4f58-8a21-5c0d3e7f9b14">
+      <Build Solution="*|x86" Project="false" />
+    </Project>
+    <Project Path="src/tests/log_queue_tests.vcxproj" Id="a1b2c3d4-3333-4a2b-9c3d-000000000003">
+      <Build Solution="*|x86" Project="false" />
+    </Project>
+    <Project Path="src/tests/offline_rows_tests.vcxproj" Id="a1b2c3d4-1111-4a2b-9c3d-000000000001">
+      <Build Solution="*|x86" Project="false" />
+    </Project>
+    <Project Path="src/tests/track_state_tests.vcxproj" Id="a1b2c3d4-2222-4a2b-9c3d-000000000002">
+      <Build Solution="*|x86" Project="false" />
+    </Project>
+    <Project Path="src/tests/yolo_rows_tests.vcxproj" Id="7d0addd1-79b0-40ad-9b22-ce76d08a4ba7">
+      <Build Solution="*|x86" Project="false" />
+    </Project>
+  </Folder>
+  <Folder Name="/Client/Libraries/">
+    <Project Path="src/csharp/Ff14Dps.Capture/Ff14Dps.Capture.csproj" Id="3f0c9a51-6d47-4b2e-9a83-1c5e7b0d4a26" />
+    <Project Path="src/csharp/Ff14Dps.LogProcessing/Ff14Dps.LogProcessing.csproj" Id="cac45e55-1a36-42d2-8523-fc6d1aa494ac" />
+    <Project Path="src/csharp/Ff14Dps.LogProcessing.Tests/Ff14Dps.LogProcessing.Tests.csproj" Id="0e6aa685-f82a-403f-98d3-d7351696c616" />
+    <Project Path="src/csharp/Ff14Dps.Cli/Ff14Dps.Cli.csproj" Id="b086cbeb-821f-4882-918d-6ca2c6533168" />
+  </Folder>
+  <Folder Name="/Client/Application/">
+    <Project Path="src/csharp/DaitaiMeter/DaitaiMeter.csproj" Id="695b5ea9-ca7c-4201-b8c1-575599183407">
+      <Platform Project="x64" />
+      <Build Solution="*|x86" Project="false" />
+    </Project>
+    <Project Path="src/csharp/DaitaiMeter.Core/DaitaiMeter.Core.csproj" Id="447c8dfd-30e8-4bd7-9979-391351382e0b" />
+    <Project Path="src/csharp/DaitaiMeter.Core.Tests/DaitaiMeter.Core.Tests.csproj" Id="52f5ba96-adca-4350-928a-484b536df563" />
+  </Folder>
+  <Folder Name="/Native/DLL/">
+    <Project Path="src/ff14dpsdll.vcxproj" Id="49eec21b-d5e5-412f-9447-cf6b354cb1ec" />
+  </Folder>
+</Solution>

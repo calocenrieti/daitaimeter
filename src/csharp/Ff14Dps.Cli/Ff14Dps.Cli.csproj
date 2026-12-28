@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Ff14Dps.Cli</RootNamespace>
+    <AssemblyName>Ff14Dps.Cli</AssemblyName>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Ff14Dps.LogProcessing\Ff14Dps.LogProcessing.csproj" />
+    <ProjectReference Include="..\Ff14Dps.Capture\Ff14Dps.Capture.csproj" />
+  </ItemGroup>
+
+</Project>
