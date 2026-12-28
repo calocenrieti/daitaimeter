@@ -71,7 +71,7 @@ public sealed partial class SettingsPage : Page
         DisablePlayerAnonymizationCheck.IsChecked = settings.DisablePlayerAnonymization;
         DebugLogDirectoryText.Text = $"保存先: {DebugLogWriter.DebugDirectory}";
         DebugSettingsCard.Visibility = AppState.DebugFeaturesEnabled ? Visibility.Visible : Visibility.Collapsed;
-        VersionText.Text = $"{AppLinks.AppName} {AppLinks.Version}";
+        VersionText.Text = $"{AppLinks.AppName} {AppVersion.Display}";
 
         UpdateDisplayNameStatus();
     }

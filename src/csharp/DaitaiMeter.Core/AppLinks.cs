@@ -1,19 +1,13 @@
 namespace DaitaiMeter.Core;
 
 /// <summary>アプリから開く外部リンク。</summary>
-/// <remarks>
-/// リポジトリはまだ無いので、公開したらここだけ差し替えれば済むようにまとめておく。
-/// </remarks>
 public static class AppLinks
 {
     /// <summary>アプリ名。</summary>
     public const string AppName = "だいたいめーたー";
 
-    /// <summary>バージョン表記。</summary>
-    public const string Version = "0.1.0";
-
     /// <summary>GitHub のリポジトリ。</summary>
-    public const string GitHub = "https://github.com/calocenrieti/DaitaiMeter";
+    public const string GitHub = "https://github.com/calocenrieti/daitaimeter";
 
     /// <summary>不具合報告の窓口。</summary>
     public const string Issues = GitHub + "/issues";
@@ -32,8 +26,16 @@ public static class AppLinks
         "FF14 のバトルログを画面から読み取って、だいたいの DPS を表示します。";
 
     /// <summary>アプリ本体のライセンス。</summary>
-    /// <remarks>リポジトリを公開するときに LICENSE ファイルを置き、ここも合わせる。</remarks>
-    public const string AppLicense = "MIT License";
+    public const string AppLicense = "GNU Affero General Public License v3.0";
+
+    /// <summary>アプリ本体のライセンス本文。</summary>
+    public const string AppLicenseUrl = "https://www.gnu.org/licenses/agpl-3.0.html";
+
+    /// <summary>同梱する Ultralytics YOLO モデルのライセンス。</summary>
+    public const string YoloLicenseUrl = "https://www.ultralytics.com/license";
+
+    /// <summary>同梱する PP-OCRv6 モデルと辞書のライセンス。</summary>
+    public const string PaddleOcrLicenseUrl = "https://github.com/PaddlePaddle/PaddleOCR/blob/main/LICENSE";
 
     /// <summary>注意書き。</summary>
     public const string Disclaimer =

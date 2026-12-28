@@ -26,7 +26,7 @@ internal static class InfoDialogs
         var panel = new StackPanel { Spacing = 12, MinWidth = 380 };
         panel.Children.Add(new TextBlock
         {
-            Text = $"{AppLinks.AppName} {AppLinks.Version}",
+            Text = $"{AppLinks.AppName} {AppVersion.Display}",
             FontSize = 20,
             FontWeight = FontWeights.SemiBold,
         });
@@ -46,12 +46,20 @@ internal static class InfoDialogs
         var panel = new StackPanel { Spacing = 8, MinWidth = 460 };
 
         panel.Children.Add(Header("だいたいめーたー本体"));
-        panel.Children.Add(Note($"{AppLinks.AppName} {AppLinks.Version} は {AppLinks.AppLicense} で公開します。"));
+        panel.Children.Add(Link(
+            $"{AppLinks.AppName} {AppVersion.Display} — {AppLinks.AppLicense}",
+            AppLinks.AppLicenseUrl));
 
         panel.Children.Add(Header("同梱しているモデルと辞書"));
-        panel.Children.Add(Note(
-            "best_fp16.onnx、PP-OCRv6 の各モデル、ppocrv6_dict.txt は、それぞれの配布元のライセンスに従います。" +
-            "配布するときはモデルと辞書のライセンスを確認してください。"));
+        panel.Children.Add(Link(
+            "best_fp16.onnx — Ultralytics YOLO26M — GNU AGPL v3.0",
+            AppLinks.YoloLicenseUrl));
+        panel.Children.Add(Link(
+            "PP-OCRv6 の rec モデル — Apache License 2.0",
+            AppLinks.PaddleOcrLicenseUrl));
+        panel.Children.Add(Link(
+            "ppocrv6_dict.txt — Apache License 2.0",
+            AppLinks.PaddleOcrLicenseUrl));
 
         panel.Children.Add(Header("使用している NuGet パッケージ"));
         if (NuGetLicenseData.Packages.Length == 0)

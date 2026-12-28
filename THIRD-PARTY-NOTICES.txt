@@ -1,0 +1,16 @@
+DaitaiMeter third-party notices
+
+best_fp16.onnx
+  Model: Ultralytics YOLO26M
+  License: GNU Affero General Public License v3.0
+  License information: https://www.ultralytics.com/license
+
+PP-OCRv6 recognition model
+  Includes: PP-OCRv6_small_rec_argmax_fp16.onnx and related PP-OCRv6 rec models
+  License: Apache License 2.0
+  License text: https://github.com/PaddlePaddle/PaddleOCR/blob/main/LICENSE
+
+ppocrv6_dict.txt
+  Source: PaddleOCR PP-OCRv6
+  License: Apache License 2.0
+  License text: https://github.com/PaddlePaddle/PaddleOCR/blob/main/LICENSE

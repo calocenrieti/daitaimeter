@@ -13,6 +13,7 @@
 #include <windows.graphics.capture.interop.h>
 #include <windows.graphics.directx.direct3d11.interop.h>
 #include <winrt/Windows.Foundation.h>
+#include <winrt/Windows.Foundation.Metadata.h>
 #include <winrt/Windows.Graphics.Capture.h>
 #include <winrt/Windows.Graphics.DirectX.Direct3D11.h>
 #include <algorithm>
@@ -30,6 +31,7 @@
 #pragma comment(lib, "windowsapp.lib")
 
 using namespace winrt;
+using namespace winrt::Windows::Foundation::Metadata;
 using namespace winrt::Windows::Graphics;
 using namespace winrt::Windows::Graphics::Capture;
 using namespace winrt::Windows::Graphics::DirectX;
@@ -312,8 +314,12 @@ struct Session : std::enable_shared_from_this<Session> {
 		check_hresult(device->CreateComputeShader(code->GetBufferPointer(), code->GetBufferSize(), nullptr, shader.put()));
 		pool = Direct3D11CaptureFramePool::CreateFreeThreaded(winDevice, PixelFormat, 2, poolSize);
 		capture = pool.CreateCaptureSession(item);
+		if (ApiInformation::IsPropertyPresent(
+			L"Windows.Graphics.Capture.GraphicsCaptureSession", L"IsBorderRequired")) {
+			capture.IsBorderRequired(false);
+		}
 		auto weak = weak_from_this();
-        auto currentGeneration = ++generation;
+		auto currentGeneration = ++generation;
 		pool.FrameArrived([weak, currentGeneration](auto const& sender, auto const&) {
 			if (auto self = weak.lock()) self->OnFrame(sender, currentGeneration);
 		});

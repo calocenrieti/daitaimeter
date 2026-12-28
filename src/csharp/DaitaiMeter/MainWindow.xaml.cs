@@ -26,6 +26,7 @@ public sealed partial class MainWindow : Window
         InitializeComponent();
         Instance = this;
         Title = AppLinks.AppName;
+        AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "daitaimeter.ico"));
         ApplyTheme(AppState.Settings.ThemeMode);
 
         RestoreWindowSize();

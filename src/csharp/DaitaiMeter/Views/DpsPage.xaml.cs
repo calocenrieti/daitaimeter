@@ -4,8 +4,11 @@ using DaitaiMeter.ViewModels;
 using Ff14Dps.LogProcessing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Windows.Foundation.Metadata;
+using Windows.Graphics.Capture;
 using Windows.Media.Core;
 using Windows.Media.Playback;
+using Windows.Security.Authorization.AppCapabilityAccess;
 using Windows.System;
 namespace DaitaiMeter.Views;
 
@@ -228,6 +231,19 @@ public sealed partial class DpsPage : Page
             await OcrStartup.Ready;
             if (request != _startRequest) return;
             StatusText.Text = "キャプチャを準備しています…";
+        }
+
+        if (AppVersion.IsPackaged &&
+            OperatingSystem.IsWindowsVersionAtLeast(10, 0, 20348) &&
+            ApiInformation.IsApiContractPresent("Windows.Foundation.UniversalApiContract", 12))
+        {
+            StatusText.Text = "キャプチャ枠を非表示にする許可を確認しています…";
+            var access = await GraphicsCaptureAccess.RequestAccessAsync(GraphicsCaptureAccessKind.Borderless);
+            if (request != _startRequest) return;
+            if (access != AppCapabilityAccessStatus.Allowed)
+            {
+                StatusText.Text = "キャプチャ枠を非表示にする許可がないため、通常の枠を表示して計測します。";
+            }
         }
 
         AppState.Engine.Start(AppState.Settings);
