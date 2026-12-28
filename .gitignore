@@ -43,3 +43,8 @@ __pycache__/
 /model/best_fp16.onnx
 /model/PP-OCRv6_small_rec_argmax_fp16.onnx
 /model/ppocrv6_dict.txt
+/dps_ocr_spec.md
+/OCR_DESIGN.md
+/PROJECT_STATUS.md
+/README.md
+/model/PP-OCRv6_small_rec_fp16.onnx
