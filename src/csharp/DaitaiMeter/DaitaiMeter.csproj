@@ -115,10 +115,13 @@
   <!--
     CopyNativeDll は Build の後に走るので、そのままだと MSIX を作る時点で DLL がまだ無い。
     payload を組み立てる直前に明示的に足す。
+    サイドロード用 (.msix) は AppxPackagePayload、Store 提出用 (.msixupload) は
+    AppxUploadPackagePayload から作られるので、両方に足す必要がある。
   -->
   <Target Name="AddNativeDllToAppxPayload" BeforeTargets="_ComputeAppxPackagePayload" DependsOnTargets="CopyNativeDll" Condition="'$(PackageBuild)' == 'true'">
     <ItemGroup>
       <AppxPackagePayload Include="$(OutDir)ff14dpsdll.dll" TargetPath="ff14dpsdll.dll" Condition="Exists('$(OutDir)ff14dpsdll.dll')" />
+      <AppxUploadPackagePayload Include="$(OutDir)ff14dpsdll.dll" TargetPath="ff14dpsdll.dll" Condition="Exists('$(OutDir)ff14dpsdll.dll')" />
     </ItemGroup>
     <Warning Text="[AddNativeDllToAppxPayload] $(OutDir)ff14dpsdll.dll が無いため、MSIX にネイティブ DLL が入りません。" Condition="!Exists('$(OutDir)ff14dpsdll.dll')" />
   </Target>
