@@ -62,6 +62,19 @@
     <ProjectReference Include="..\Ff14Dps.LogProcessing\Ff14Dps.LogProcessing.csproj" />
   </ItemGroup>
 
+  <!--
+    ネイティブ DLL は vcxproj 側で作る。dotnet build でも通るよう、参照ではなくコピーで拾う。
+    ただし MSBuild/VS ではビルド順を保証する必要がある（リビルド時に Clean で DLL が消え、
+    並列ビルドだと CopyNativeDll の方が先に走ってしまう）ため、順序付けのためだけに参照を張る。
+    dotnet build は vcxproj をビルドできないので、その場合は参照しない。
+  -->
+  <ItemGroup Condition="'$(MSBuildRuntimeType)' != 'Core'">
+    <ProjectReference Include="$(MSBuildProjectDirectory)\..\..\ff14dpsdll.vcxproj"
+                      ReferenceOutputAssembly="false"
+                      SkipGetTargetFrameworkProperties="true"
+                      Private="false" />
+  </ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.3231" />
     <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.7.2" />
@@ -76,6 +89,7 @@
 
   <ItemGroup>
     <None Include="GenerateNuGetLicenses.ps1" />
+    <None Include="CopyNativeDll.ps1" />
     <Content Include="$(MSBuildProjectDirectory)\..\..\..\LICENSE.txt" Link="LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="$(MSBuildProjectDirectory)\..\..\..\THIRD-PARTY-NOTICES.txt" Link="THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
@@ -95,7 +109,7 @@
 
   <!-- ネイティブ DLL は vcxproj 側で作る。dotnet build でも通るよう、参照ではなくコピーで拾う。 -->
   <Target Name="CopyNativeDll" AfterTargets="Build">
-    <Exec Command="powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command &quot;$candidates = @('&quot;$(MSBuildProjectDirectory)\..\..\..\x64\$(Configuration)\ff14dpsdll.dll'&quot;, '&quot;$(MSBuildProjectDirectory)\..\..\x64\$(Configuration)\ff14dpsdll.dll'&quot;) | Where-Object { Test-Path -LiteralPath $_ }; if ($candidates.Count -eq 0) { throw 'ff14dpsdll.dll not found' }; $source = $candidates | ForEach-Object { Get-Item -LiteralPath $_ } | Sort-Object LastWriteTimeUtc -Descending | Select-Object -First 1; $copied = $false; for ($attempt = 1; $attempt -le 20; $attempt++) { try { Copy-Item -LiteralPath $source.FullName -Destination '&quot;$(TargetDir)'&quot; -Force -ErrorAction Stop; $copied = $true; break } catch [System.IO.IOException] { if ($attempt -eq 20) { throw }; Start-Sleep -Milliseconds 250 } }; if ($copied) { Write-Host '[CopyNativeDll]' $source.FullName '-&gt;' '&quot;$(TargetDir)'&quot; }&quot;" />
+    <Exec Command="powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)\CopyNativeDll.ps1&quot; -Configuration &quot;$(Configuration)&quot; -DestinationFile &quot;$(TargetDir)ff14dpsdll.dll&quot;" />
   </Target>
 
   <!--
