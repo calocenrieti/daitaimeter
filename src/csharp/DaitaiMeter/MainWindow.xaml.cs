@@ -2,11 +2,14 @@ using System.Runtime.InteropServices;
 using DaitaiMeter.Core;
 using DaitaiMeter.Services;
 using DaitaiMeter.Views;
+using Microsoft.UI.Composition;
+using Microsoft.UI.Composition.SystemBackdrops;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Windows.Graphics;
 using Windows.UI;
+using WinRT;
 
 namespace DaitaiMeter;
 
@@ -21,18 +24,26 @@ public sealed partial class MainWindow : Window
     private const uint SwpNoMove = 0x0002;
     private const uint SwpNoActivate = 0x0010;
 
+    private DesktopAcrylicController? _acrylicController;
+    private SystemBackdropConfiguration? _acrylicConfiguration;
+
     public MainWindow()
     {
         InitializeComponent();
         Instance = this;
+        TaskbarBadge.SetBusy(false);
         Title = AppLinks.AppName;
+        AppTitleText.Text = AppLinks.AppName;
         AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "daitaimeter.ico"));
+        ExtendsContentIntoTitleBar = true;
+        SetTitleBar(AppTitleBar);
         ApplyTheme(AppState.Settings.ThemeMode);
 
         RestoreWindowSize();
         ApplyAlwaysOnTop(AppState.Settings.AlwaysOnTop);
 
         Nav.SelectedItem = Nav.MenuItems[0];
+        Activated += OnActivated;
         Closed += OnClosed;
     }
 
@@ -60,15 +71,47 @@ public sealed partial class MainWindow : Window
             "light" => false,
             _ => (Content as FrameworkElement)?.ActualTheme == ElementTheme.Dark,
         };
-        var background = new SolidColorBrush(dark ? Color.FromArgb(255, 24, 24, 27) : Color.FromArgb(255, 250, 250, 252));
-        var paneBackground = new SolidColorBrush(dark ? Color.FromArgb(255, 30, 30, 34) : Color.FromArgb(255, 245, 245, 248));
-        var foreground = new SolidColorBrush(dark ? Color.FromArgb(255, 245, 245, 245) : Color.FromArgb(255, 24, 24, 28));
+        var transparency = Math.Clamp(
+            AppState.Settings.BackgroundTransparencyPercent,
+            0,
+            AppSettings.MaxBackgroundTransparencyPercent);
+        var backgroundAlpha = (byte)Math.Round(255 * (100 - transparency) / 100.0);
+        var background = new SolidColorBrush(dark
+            ? Color.FromArgb(backgroundAlpha, 24, 24, 27)
+            : Color.FromArgb(backgroundAlpha, 250, 250, 252));
+        var paneBackground = new SolidColorBrush(dark
+            ? Color.FromArgb(backgroundAlpha, 30, 30, 34)
+            : Color.FromArgb(backgroundAlpha, 245, 245, 248));
+        UpdateAcrylicBackdrop(transparency, dark);
+        var foregroundColor = dark
+            ? Color.FromArgb(255, 245, 245, 245)
+            : Color.FromArgb(255, 24, 24, 28);
+        var foreground = new SolidColorBrush(foregroundColor);
+        ApplyCaptionButtonTheme(dark, foregroundColor);
 
         Nav.RequestedTheme = theme;
         Nav.Background = background;
         Nav.Foreground = foreground;
+        AppTitleText.Foreground = foreground;
+        WindowRoot.Background = background;
         Nav.Resources["NavigationViewDefaultPaneBackground"] = paneBackground;
         Nav.Resources["NavigationViewTopPaneBackground"] = paneBackground;
+        if (transparency > 0)
+        {
+            var cardBackground = new SolidColorBrush(dark
+                ? Color.FromArgb(backgroundAlpha, 43, 43, 46)
+                : Color.FromArgb(backgroundAlpha, 255, 255, 255));
+            var layerBackground = new SolidColorBrush(dark
+                ? Color.FromArgb(backgroundAlpha, 49, 49, 52)
+                : Color.FromArgb(backgroundAlpha, 249, 249, 251));
+            Nav.Resources["CardBackgroundFillColorDefaultBrush"] = cardBackground;
+            Nav.Resources["LayerFillColorDefaultBrush"] = layerBackground;
+        }
+        else
+        {
+            Nav.Resources.Remove("CardBackgroundFillColorDefaultBrush");
+            Nav.Resources.Remove("LayerFillColorDefaultBrush");
+        }
         foreach (var item in Nav.MenuItems.OfType<NavigationViewItem>())
         {
             item.Foreground = foreground;
@@ -81,6 +124,73 @@ public sealed partial class MainWindow : Window
             page.Background = background;
             page.Foreground = foreground;
         }
+    }
+
+    private void ApplyCaptionButtonTheme(bool dark, Color foregroundColor)
+    {
+        var titleBar = AppWindow.TitleBar;
+        titleBar.ButtonForegroundColor = foregroundColor;
+        titleBar.ButtonHoverForegroundColor = foregroundColor;
+        titleBar.ButtonPressedForegroundColor = foregroundColor;
+        titleBar.ButtonInactiveForegroundColor = dark
+            ? Color.FromArgb(255, 168, 168, 170)
+            : Color.FromArgb(255, 96, 96, 100);
+        titleBar.ButtonBackgroundColor = Microsoft.UI.Colors.Transparent;
+        titleBar.ButtonHoverBackgroundColor = dark
+            ? Color.FromArgb(32, 255, 255, 255)
+            : Color.FromArgb(32, 0, 0, 0);
+        titleBar.ButtonPressedBackgroundColor = dark
+            ? Color.FromArgb(56, 255, 255, 255)
+            : Color.FromArgb(56, 0, 0, 0);
+        titleBar.ButtonInactiveBackgroundColor = Microsoft.UI.Colors.Transparent;
+    }
+
+    private void UpdateAcrylicBackdrop(int transparency, bool dark)
+    {
+        if (transparency <= 0 || !DesktopAcrylicController.IsSupported())
+        {
+            _acrylicController?.Dispose();
+            _acrylicController = null;
+            _acrylicConfiguration = null;
+            return;
+        }
+
+        DispatcherQueue.EnsureSystemDispatcherQueue();
+        var opacity = (100f - transparency) / 100f;
+        var tintColor = dark
+            ? Color.FromArgb((byte)Math.Round(255 * opacity), 24, 24, 27)
+            : Color.FromArgb((byte)Math.Round(255 * opacity), 250, 250, 252);
+
+        if (_acrylicController is null)
+        {
+            _acrylicConfiguration = new SystemBackdropConfiguration
+            {
+                IsInputActive = true,
+            };
+            _acrylicController = new DesktopAcrylicController
+            {
+                Kind = DesktopAcrylicKind.Base,
+            };
+            _acrylicController.AddSystemBackdropTarget(this.As<ICompositionSupportsSystemBackdrop>());
+        }
+
+        _acrylicConfiguration!.Theme = dark ? SystemBackdropTheme.Dark : SystemBackdropTheme.Light;
+        _acrylicConfiguration.IsInputActive = true;
+        _acrylicController.TintColor = tintColor;
+        _acrylicController.TintOpacity = opacity;
+        _acrylicController.LuminosityOpacity = opacity;
+        _acrylicController.FallbackColor = tintColor;
+        _acrylicController.SetSystemBackdropConfiguration(_acrylicConfiguration);
+    }
+
+    private void OnActivated(object sender, WindowActivatedEventArgs args)
+    {
+        if (_acrylicController is null || _acrylicConfiguration is null) return;
+
+        _acrylicConfiguration.IsInputActive = false;
+        _acrylicController.SetSystemBackdropConfiguration(_acrylicConfiguration);
+        _acrylicConfiguration.IsInputActive = true;
+        _acrylicController.SetSystemBackdropConfiguration(_acrylicConfiguration);
     }
 
     /// <summary>常に手前に表示するかを切り替える。</summary>
@@ -145,7 +255,12 @@ public sealed partial class MainWindow : Window
 
     private void OnClosed(object sender, WindowEventArgs args)
     {
+        Activated -= OnActivated;
         AppState.Engine.Stop();
+        TaskbarBadge.SetBusy(false);
+        _acrylicController?.Dispose();
+        _acrylicController = null;
+        _acrylicConfiguration = null;
 
         var size = AppWindow.Size;
         AppState.Settings.WindowWidth = size.Width;

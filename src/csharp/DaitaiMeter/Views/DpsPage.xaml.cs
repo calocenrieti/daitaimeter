@@ -43,10 +43,15 @@ public sealed partial class DpsPage : Page
         DetailsToggle.IsChecked = _showDetails;
         AlwaysOnTopToggle.IsChecked = AppState.Settings.AlwaysOnTop;
         PartySizeTextBox.Text = AppState.Settings.PartySize.ToString();
+        CaptureToggle.IsChecked = AppState.Engine.IsRunning;
+        TaskbarBadge.SetBusy(AppState.Engine.IsRunning);
+        UpdateCaptureButton();
+        UpdateToolbarLayout();
         UpdateThemeIcon();
 
         AppState.Engine.Updated += OnEngineUpdated;
         AppState.SettingsSaved += OnSettingsSaved;
+        OcrStartup.Changed += OnOcrStartupChanged;
         Loaded += OnLoaded;
         Unloaded += OnUnloaded;
     }
@@ -78,6 +83,7 @@ public sealed partial class DpsPage : Page
     {
         AppState.Engine.Updated -= OnEngineUpdated;
         AppState.SettingsSaved -= OnSettingsSaved;
+        OcrStartup.Changed -= OnOcrStartupChanged;
         _replayMediaPlayer.Pause();
         _replayMediaPlayer.Source = null;
     }
@@ -105,8 +111,20 @@ public sealed partial class DpsPage : Page
         Refresh();
     }
 
+    private void OnOcrStartupChanged(object? sender, EventArgs e) =>
+        DispatcherQueue.TryEnqueue(() =>
+        {
+            if (!OcrStartup.Ready.IsCompleted)
+            {
+                StatusText.Text = OcrStartup.Report;
+            }
+        });
+
     private void Apply(MeterUpdate update)
     {
+        TaskbarBadge.SetBusy(update.IsRunning);
+        CaptureToggle.IsChecked = update.IsRunning;
+        UpdateCaptureButton();
         _lastSnapshot = update.Snapshot;
         if (MeterEngine.NowMs() >= Volatile.Read(ref _suppressUpdatesUntilMs))
         {
@@ -216,11 +234,18 @@ public sealed partial class DpsPage : Page
     {
         if (!AppState.Settings.CaptureRegion.IsConfigured)
         {
+            CaptureToggle.IsChecked = false;
+            UpdateCaptureButton();
             SetIdle("キャプチャ範囲が設定されていません。設定画面で「範囲をマウスで選ぶ」か座標を入力してください。");
             return;
         }
 
         var request = ++_startRequest;
+        CaptureToggle.IsChecked = true;
+        UpdateCaptureButton();
+        TaskbarBadge.SetBusy(true);
+        ReplayPanel.Visibility = Visibility.Collapsed;
+        _replayPath = null;
         ResetDisplay();
         StatusText.Text = "キャプチャを準備しています…";
 
@@ -253,6 +278,7 @@ public sealed partial class DpsPage : Page
     public async void StartReplay(string videoPath)
     {
         var request = ++_startRequest;
+        TaskbarBadge.SetBusy(true);
         ResetDisplay();
         StatusText.Text = "動画OCRを準備しています…";
         ReplayPanel.Visibility = Visibility.Visible;
@@ -268,15 +294,28 @@ public sealed partial class DpsPage : Page
         AppState.Engine.StartReplay(AppState.Settings, videoPath);
     }
 
+    private void OnCaptureClick(object sender, RoutedEventArgs e)
+    {
+        if (CaptureToggle.IsChecked == true)
+        {
+            StartEngine();
+            return;
+        }
+
+        _startRequest++;
+        AppState.Engine.Stop();
+        TaskbarBadge.SetBusy(false);
+        CaptureToggle.IsChecked = false;
+        UpdateCaptureButton();
+        StatusText.Text = "キャプチャを停止しました";
+    }
+
     private void OnResetClick(object sender, RoutedEventArgs e)
     {
         AppState.Engine.Reset();
         ResetDisplay();
         StatusText.Text = "ダメージをリセットしました";
     }
-
-    private void OnOpenSettingsClick(object sender, RoutedEventArgs e) =>
-        MainWindow.Instance?.NavigateToSettings();
 
     private void OnThemeClick(object sender, RoutedEventArgs e)
     {
@@ -320,6 +359,27 @@ public sealed partial class DpsPage : Page
         AppState.Settings.AlwaysOnTop = on;
         AppState.Save();
         MainWindow.Instance?.ApplyAlwaysOnTop(on);
+    }
+
+    private void OnSizeChanged(object sender, SizeChangedEventArgs e) => UpdateToolbarLayout();
+
+    private void UpdateToolbarLayout()
+    {
+        var windowWidth = MainWindow.Instance?.AppWindow.Size.Width ?? ActualWidth;
+        var visibility = windowWidth < 790 ? Visibility.Collapsed : Visibility.Visible;
+        CaptureLabel.Visibility = visibility;
+        ResetLabel.Visibility = visibility;
+        DetailsLabel.Visibility = visibility;
+        PartySizeLabel.Visibility = visibility;
+        AlwaysOnTopLabel.Visibility = visibility;
+    }
+
+    private void UpdateCaptureButton()
+    {
+        var running = CaptureToggle.IsChecked == true;
+        CaptureIcon.Symbol = running ? Symbol.Stop : Symbol.Play;
+        CaptureLabel.Text = running ? "キャプチャ停止" : "キャプチャ開始";
+        ToolTipService.SetToolTip(CaptureToggle, CaptureLabel.Text);
     }
 
     private void OnPartySizeLostFocus(object sender, RoutedEventArgs e) => SavePartySize();

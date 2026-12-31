@@ -40,8 +40,8 @@ public enum EncounterTrigger
 /// </remarks>
 public sealed class EncounterTracker
 {
-    /// <summary>既定の終了判定 (30 秒)。</summary>
-    public const long DefaultIdleTimeoutMs = 30_000;
+    /// <summary>既定の終了判定 (3 分)。</summary>
+    public const long DefaultIdleTimeoutMs = 180_000;
 
     private readonly DpsAggregator _aggregator = new();
     private readonly List<Encounter> _completed = new();

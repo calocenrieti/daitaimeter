@@ -24,6 +24,12 @@ public sealed class EncounterTrackerTests
     };
 
     [TestMethod]
+    public void DefaultIdleTimeout_IsThreeMinutes()
+    {
+        Assert.AreEqual(180_000L, EncounterTracker.DefaultIdleTimeoutMs);
+    }
+
+    [TestMethod]
     public void Add_StartsEncounterOnDamage()
     {
         var tracker = new EncounterTracker();

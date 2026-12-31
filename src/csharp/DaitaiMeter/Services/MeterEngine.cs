@@ -121,7 +121,7 @@ internal sealed class MeterEngine : IDisposable
     private void Run(AppSettings settings, string? replayPath, CancellationToken token)
     {
         var parser = new BattleLogParser { DummySourceFallback = settings.DisplayName };
-        var tracker = new EncounterTracker();
+        var tracker = new EncounterTracker(settings.EncounterIdleTimeoutSeconds * 1000L);
         var actorNames = new NameAnonymizer { RegisteredName = settings.DisplayName };
         actorNames.Canonicalize(settings.DisplayName);
         foreach (var petName in PetRegistry.CreateWithDefaultPets().PetNames)

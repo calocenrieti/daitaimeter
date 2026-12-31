@@ -40,10 +40,11 @@ public sealed partial class SettingsPage : Page
         GpuReportText.Text = OcrStartup.Report;
     }
 
-    private void OnUnloaded(object sender, RoutedEventArgs e)
+    private async void OnUnloaded(object sender, RoutedEventArgs e)
     {
         _cooldownTimer?.Stop();
         OcrStartup.Changed -= OnOcrStartupChanged;
+        await RegionPicker.HidePreviewAsync();
     }
 
     private void OnOcrStartupChanged(object? sender, EventArgs e) =>
@@ -61,6 +62,10 @@ public sealed partial class SettingsPage : Page
         RegionWidthBox.Value = region.Width;
         RegionHeightBox.Value = region.Height;
         FpsBox.Value = settings.CaptureFps;
+        EncounterIdleTimeoutBox.Value = settings.EncounterIdleTimeoutSeconds;
+        BackgroundTransparencySlider.Value = settings.BackgroundTransparencyPercent;
+        BackgroundTransparencyText.Text = $"{settings.BackgroundTransparencyPercent}%";
+        PreviewRegionToggle.IsEnabled = region.IsConfigured;
         DisplayNameBox.Text = settings.DisplayName ?? string.Empty;
         AlwaysOnTopCheck.IsChecked = settings.AlwaysOnTop;
         ShowDetailsCheck.IsChecked = settings.ShowDetails;
@@ -100,6 +105,39 @@ public sealed partial class SettingsPage : Page
         AppState.Save();
     }
 
+    private void OnEncounterIdleTimeoutChanged(NumberBox sender, NumberBoxValueChangedEventArgs args)
+    {
+        if (_loading)
+        {
+            return;
+        }
+
+        AppState.Settings.EncounterIdleTimeoutSeconds = Math.Clamp(
+            ToInt(EncounterIdleTimeoutBox.Value),
+            AppSettings.MinEncounterIdleTimeoutSeconds,
+            AppSettings.MaxEncounterIdleTimeoutSeconds);
+        AppState.Save();
+    }
+
+    private void OnBackgroundTransparencyChanged(
+        object sender,
+        Microsoft.UI.Xaml.Controls.Primitives.RangeBaseValueChangedEventArgs args)
+    {
+        if (_loading)
+        {
+            return;
+        }
+
+        var percent = Math.Clamp(
+            (int)Math.Round(BackgroundTransparencySlider.Value),
+            0,
+            AppSettings.MaxBackgroundTransparencyPercent);
+        BackgroundTransparencyText.Text = $"{percent}%";
+        AppState.Settings.BackgroundTransparencyPercent = percent;
+        AppState.Save();
+        App.ApplyTheme(AppState.Settings.ThemeMode);
+    }
+
     private async void OnRefreshGpuClick(object sender, RoutedEventArgs e)
     {
         GpuReportText.Text = "GPU を調べています…";
@@ -115,8 +153,8 @@ public sealed partial class SettingsPage : Page
             if (windows.Length == 0)
             {
                 _targetWindow = IntPtr.Zero;
-                UseFullWindowButton.IsEnabled = false;
                 PickRegionButton.IsEnabled = false;
+                PreviewRegionToggle.IsChecked = false;
                 WindowStatusText.Text = "FF14 のウィンドウが見つかりません。ゲームを起動してから試してください。";
                 return;
             }
@@ -124,15 +162,14 @@ public sealed partial class SettingsPage : Page
             _targetWindow = windows[0].Hwnd;
             if (GetClientRect(_targetWindow, out var rect))
             {
-                UseFullWindowButton.IsEnabled = true;
                 PickRegionButton.IsEnabled = true;
+                PreviewRegionToggle.IsEnabled = AppState.Settings.CaptureRegion.IsConfigured;
                 WindowStatusText.Text =
                     $"見つかりました（{rect.Right - rect.Left} x {rect.Bottom - rect.Top}）。" +
                     "「範囲をマウスで選ぶ」でドラッグするか、2 回クリックして範囲を決められます。";
             }
             else
             {
-                UseFullWindowButton.IsEnabled = false;
                 PickRegionButton.IsEnabled = false;
                 WindowStatusText.Text = "見つかりましたが、大きさを取得できませんでした。";
             }
@@ -140,7 +177,6 @@ public sealed partial class SettingsPage : Page
         catch (Exception exception)
         {
             _targetWindow = IntPtr.Zero;
-            UseFullWindowButton.IsEnabled = false;
             PickRegionButton.IsEnabled = false;
             WindowStatusText.Text = "ウィンドウを調べられませんでした: " + exception.Message;
         }
@@ -153,6 +189,8 @@ public sealed partial class SettingsPage : Page
             return;
         }
 
+        PreviewRegionToggle.IsChecked = false;
+        await RegionPicker.HidePreviewAsync();
         PickRegionButton.IsEnabled = false;
         try
         {
@@ -185,21 +223,29 @@ public sealed partial class SettingsPage : Page
         }
     }
 
-    private void OnUseFullWindowClick(object sender, RoutedEventArgs e)
+    private async void OnPreviewRegionClick(object sender, RoutedEventArgs e)
     {
-        if (_targetWindow == IntPtr.Zero || !GetClientRect(_targetWindow, out var rect))
+        if (PreviewRegionToggle.IsChecked != true)
         {
+            await RegionPicker.HidePreviewAsync();
             return;
         }
 
-        _loading = true;
-        RegionXBox.Value = 0;
-        RegionYBox.Value = 0;
-        RegionWidthBox.Value = rect.Right - rect.Left;
-        RegionHeightBox.Value = rect.Bottom - rect.Top;
-        _loading = false;
+        if (_targetWindow == IntPtr.Zero)
+        {
+            _targetWindow = CaptureClient.GetWindows().FirstOrDefault().Hwnd;
+        }
 
-        SaveRegion();
+        var region = AppState.Settings.CaptureRegion;
+        if (_targetWindow == IntPtr.Zero || !region.IsConfigured || !await RegionPicker.ShowPreviewAsync(
+            _targetWindow,
+            new Windows.Graphics.RectInt32(region.X, region.Y, region.Width, region.Height)))
+        {
+            PreviewRegionToggle.IsChecked = false;
+            WindowStatusText.Text = _targetWindow == IntPtr.Zero
+                ? "先に FF14 のウィンドウを探してください。"
+                : "現在のキャプチャ範囲を表示できませんでした。";
+        }
     }
 
     private void SaveRegion()
@@ -210,6 +256,12 @@ public sealed partial class SettingsPage : Page
         region.Y = ToInt(RegionYBox.Value);
         region.Width = Math.Max(0, ToInt(RegionWidthBox.Value));
         region.Height = Math.Max(0, ToInt(RegionHeightBox.Value));
+        PreviewRegionToggle.IsEnabled = region.IsConfigured;
+        if (PreviewRegionToggle.IsChecked == true)
+        {
+            PreviewRegionToggle.IsChecked = false;
+            _ = RegionPicker.HidePreviewAsync();
+        }
         AppState.Save();
         if (!wasConfigured && region.IsConfigured)
         {

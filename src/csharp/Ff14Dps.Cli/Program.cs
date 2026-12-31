@@ -8,7 +8,7 @@ if (args.Length == 0 || args[0] is "-h" or "--help")
     Console.Error.WriteLine("  <replay.jsonl>       log_worker が書き出した JSONL");
     Console.Error.WriteLine("  --window <sec>       直近 N 秒の DPS も表示する");
     Console.Error.WriteLine("  --unparsed           解釈できなかった行を表示する");
-    Console.Error.WriteLine("  --idle <sec>         戦闘終了とみなす無通信時間 (既定 30 秒)");
+    Console.Error.WriteLine("  --idle <sec>         戦闘終了とみなす無通信時間 (既定 3 分)");
     Console.Error.WriteLine("  --pet <pet>=<owner>  ペットと持ち主を対応づける (複数指定可)");
     Console.Error.WriteLine("  --default-pets       標準的なペット名を持ち主不明として登録する");
     Console.Error.WriteLine("  --no-encounters      戦闘ごとの内訳を表示しない");

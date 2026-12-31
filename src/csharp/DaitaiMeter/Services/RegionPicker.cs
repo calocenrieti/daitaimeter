@@ -51,6 +51,7 @@ internal static class RegionPicker
 
     private const uint WmDestroy = 0x0002;
     private const uint WmActivate = 0x0006;
+    private const uint WmClose = 0x0010;
     private const uint WmPaint = 0x000F;
     private const uint WmEraseBkgnd = 0x0014;
     private const uint WmSetCursor = 0x0020;
@@ -95,6 +96,108 @@ internal static class RegionPicker
         thread.SetApartmentState(ApartmentState.STA);
         thread.Start();
         return completion.Task;
+    }
+
+    /// <summary>保存済み範囲を FF14 のウィンドウ上に表示する。</summary>
+    public static async Task<bool> ShowPreviewAsync(IntPtr targetWindow, RectInt32 region)
+    {
+        if (targetWindow == IntPtr.Zero || region.Width <= 0 || region.Height <= 0) return false;
+
+        PickerState state;
+        lock (Gate)
+        {
+            if (_state is not null) return false;
+            state = new PickerState
+            {
+                Completion = new TaskCompletionSource<RectInt32?>(TaskCreationOptions.RunContinuationsAsynchronously),
+                PreviewOnly = true,
+                HasAnchor = true,
+                Anchor = new NativePoint { X = region.X, Y = region.Y },
+                Current = new NativePoint { X = region.X + region.Width, Y = region.Y + region.Height },
+            };
+            _state = state;
+        }
+
+        var thread = new Thread(() => RunPreview(targetWindow))
+        {
+            IsBackground = true,
+            Name = "DaitaiMeter region preview",
+        };
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        try
+        {
+            return await state.Ready.Task.ConfigureAwait(false);
+        }
+        catch (Exception)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>現在表示している範囲プレビューを閉じる。</summary>
+    public static async Task HidePreviewAsync()
+    {
+        PickerState? state;
+        lock (Gate)
+        {
+            state = _state?.PreviewOnly == true ? _state : null;
+        }
+
+        if (state is null) return;
+        try
+        {
+            await state.Ready.Task.ConfigureAwait(false);
+        }
+        catch (Exception)
+        {
+            return;
+        }
+
+        if (state.BandWindow != IntPtr.Zero)
+        {
+            PostMessageW(state.BandWindow, WmClose, IntPtr.Zero, IntPtr.Zero);
+        }
+        await state.Completion.Task.ConfigureAwait(false);
+    }
+
+    private static void RunPreview(IntPtr targetWindow)
+    {
+        var state = _state!;
+        try
+        {
+            if (!GetClientRect(targetWindow, out var client) || client.Right <= client.Left || client.Bottom <= client.Top)
+                throw new InvalidOperationException("FF14 のウィンドウを取得できませんでした。");
+            var origin = default(NativePoint);
+            if (!ClientToScreen(targetWindow, ref origin))
+                throw new InvalidOperationException("FF14 のウィンドウ位置を取得できませんでした。");
+            if (!EnsureClassRegistered(GetModuleHandleW(null)))
+                throw new InvalidOperationException("範囲表示ウィンドウを作成できませんでした。");
+
+            state.Origin = origin;
+            UpdateBand(state);
+            if (state.BandWindow == IntPtr.Zero)
+                throw new InvalidOperationException("範囲表示ウィンドウを作成できませんでした。");
+            state.Ready.TrySetResult(true);
+
+            while (GetMessageW(out var message, IntPtr.Zero, 0, 0) > 0)
+            {
+                DispatchMessageW(ref message);
+            }
+        }
+        catch (Exception exception)
+        {
+            state.Ready.TrySetException(exception);
+            state.Completion.TrySetException(exception);
+        }
+        finally
+        {
+            Finish(state, null);
+            lock (Gate)
+            {
+                if (ReferenceEquals(_state, state)) _state = null;
+            }
+        }
     }
 
     private static void Run(IntPtr targetWindow)
@@ -323,7 +426,12 @@ internal static class RegionPicker
                     return (IntPtr)1;
 
                 case WmPaint:
-                    PaintBand(state);
+                    PaintBand(state, hwnd);
+                    return IntPtr.Zero;
+
+                case WmClose when state.PreviewOnly:
+                    Finish(state, null);
+                    PostQuitMessage(0);
                     return IntPtr.Zero;
             }
         }
@@ -352,19 +460,7 @@ internal static class RegionPicker
 
         if (state.BandWindow == IntPtr.Zero)
         {
-            state.BandWindow = CreateWindowExW(
-                WsExLayered | WsExToolWindow | WsExTopmost | WsExTransparent | WsExNoActivate,
-                BandClassName,
-                string.Empty,
-                WsPopup,
-                x,
-                y,
-                width,
-                height,
-                IntPtr.Zero,
-                IntPtr.Zero,
-                GetModuleHandleW(null),
-                IntPtr.Zero);
+            state.BandWindow = CreateBandWindow(GetModuleHandleW(null), x, y, width, height);
             if (state.BandWindow == IntPtr.Zero) return;
 
             SetLayeredWindowAttributes(state.BandWindow, ColorKey, SelectionAlpha, LwaColorKey | LwaAlpha);
@@ -399,16 +495,30 @@ internal static class RegionPicker
         }
     }
 
-    private static void PaintBand(PickerState state)
-    {
-        if (!GetClientRect(state.BandWindow, out var client)) return;
+    private static IntPtr CreateBandWindow(IntPtr instance, int x, int y, int width, int height) =>
+        CreateWindowExW(
+            WsExLayered | WsExToolWindow | WsExTopmost | WsExTransparent | WsExNoActivate,
+            BandClassName,
+            string.Empty,
+            WsPopup,
+            x,
+            y,
+            width,
+            height,
+            IntPtr.Zero,
+            IntPtr.Zero,
+            instance,
+            IntPtr.Zero);
 
-        var hdc = BeginPaint(state.BandWindow, out var paint);
+    private static void PaintBand(PickerState state, IntPtr hwnd)
+    {
+        if (!GetClientRect(hwnd, out var client)) return;
+
+        var hdc = BeginPaint(hwnd, out var paint);
         if (hdc == IntPtr.Zero) return;
 
         try
         {
-            // 全体を色キーで塗ると、その部分は完全に透明になる。
             var keyBrush = CreateSolidBrush(ColorKey);
             var keyRect = new NativeRect { Left = 0, Top = 0, Right = client.Right, Bottom = client.Bottom };
             FillRect(hdc, ref keyRect, keyBrush);
@@ -417,11 +527,19 @@ internal static class RegionPicker
             var rect = MakeRect(state.Anchor, state.Current);
             if (rect.Width <= 0 || rect.Height <= 0) return;
 
+            var fillRect = new NativeRect
+            {
+                Left = BandMargin,
+                Top = BandMargin,
+                Right = BandMargin + rect.Width,
+                Bottom = BandMargin + rect.Height,
+            };
+
             var pen = CreatePen(PsSolid, 4, SelectionColor);
             var fillBrush = CreateSolidBrush(SelectionColor);
             var oldPen = SelectObject(hdc, pen);
             var oldBrush = SelectObject(hdc, fillBrush);
-            Rectangle(hdc, BandMargin, BandMargin, BandMargin + rect.Width, BandMargin + rect.Height);
+            Rectangle(hdc, fillRect.Left, fillRect.Top, fillRect.Right, fillRect.Bottom);
             SelectObject(hdc, oldBrush);
             SelectObject(hdc, oldPen);
             DeleteObject(fillBrush);
@@ -429,7 +547,7 @@ internal static class RegionPicker
         }
         finally
         {
-            EndPaint(state.BandWindow, ref paint);
+            EndPaint(hwnd, ref paint);
         }
     }
 
@@ -451,9 +569,12 @@ internal static class RegionPicker
         public IntPtr BandWindow;
         public NativePoint Origin;
         public TaskCompletionSource<RectInt32?> Completion = null!;
+        public TaskCompletionSource<bool> Ready { get; } =
+            new(TaskCreationOptions.RunContinuationsAsynchronously);
         public bool HasAnchor;
         public bool Selecting;
         public bool Activated;
+        public bool PreviewOnly;
         public bool Done;
         public NativePoint Anchor;
         public NativePoint Current;
@@ -559,6 +680,10 @@ internal static class RegionPicker
 
     [DllImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool PostMessageW(IntPtr hwnd, uint message, IntPtr wParam, IntPtr lParam);
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool GetClientRect(IntPtr hwnd, out NativeRect rect);
 
     [DllImport("user32.dll")]
@@ -591,9 +716,6 @@ internal static class RegionPicker
     [DllImport("gdi32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool DeleteObject(IntPtr obj);
-
-    [DllImport("gdi32.dll")]
-    private static extern IntPtr GetStockObject(int index);
 
     [DllImport("gdi32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]

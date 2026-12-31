@@ -85,7 +85,11 @@ internal static class OcrStartup
             }
             else
             {
-                var warmUp = await Task.Run(() => OcrProbe.WarmUp(modelDirectory, width, height))
+                var warmUp = await Task.Run(() => OcrProbe.WarmUp(
+                        modelDirectory,
+                        width,
+                        height,
+                        provider => SetProgress($"状態: 実行プロバイダーをダウンロード中…{Environment.NewLine}EP: {provider}")))
                     .ConfigureAwait(false);
                 text.Append(SummarizeWarmUp(warmUp));
             }
@@ -99,6 +103,16 @@ internal static class OcrStartup
         lock (Gate)
         {
             _report = text.ToString().TrimEnd();
+        }
+
+        Changed?.Invoke(null, EventArgs.Empty);
+    }
+
+    private static void SetProgress(string report)
+    {
+        lock (Gate)
+        {
+            _report = report;
         }
 
         Changed?.Invoke(null, EventArgs.Empty);

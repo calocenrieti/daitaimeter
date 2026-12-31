@@ -6,18 +6,21 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:vm="using:DaitaiMeter.ViewModels"
-    mc:Ignorable="d">
+    mc:Ignorable="d"
+    SizeChanged="OnSizeChanged">
 
     <Page.Resources>
         <Style x:Key="ToolbarButtonStyle" TargetType="Button">
-            <Setter Property="CornerRadius" Value="10" />
-            <Setter Property="MinHeight" Value="40" />
-            <Setter Property="Padding" Value="14,8" />
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="MinWidth" Value="32" />
+            <Setter Property="MinHeight" Value="32" />
+            <Setter Property="Padding" Value="10,4" />
         </Style>
         <Style x:Key="ToolbarToggleButtonStyle" TargetType="ToggleButton">
-            <Setter Property="CornerRadius" Value="10" />
-            <Setter Property="MinHeight" Value="40" />
-            <Setter Property="Padding" Value="14,8" />
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="MinWidth" Value="32" />
+            <Setter Property="MinHeight" Value="32" />
+            <Setter Property="Padding" Value="10,4" />
         </Style>
         <DataTemplate x:Key="DpsRowTemplate" x:DataType="vm:DpsRowViewModel">
             <Grid>
@@ -90,10 +93,19 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <StackPanel Orientation="Horizontal" Spacing="8">
+                    <ToggleButton
+                        x:Name="CaptureToggle"
+                        Click="OnCaptureClick"
+                        Style="{StaticResource ToolbarToggleButtonStyle}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <SymbolIcon x:Name="CaptureIcon" Symbol="Play" />
+                            <TextBlock x:Name="CaptureLabel" Text="キャプチャ開始" />
+                        </StackPanel>
+                    </ToggleButton>
                     <Button Click="OnResetClick" Style="{StaticResource ToolbarButtonStyle}">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <SymbolIcon Symbol="Refresh" />
-                            <TextBlock Text="ダメージをリセット" />
+                            <TextBlock x:Name="ResetLabel" Text="ダメージをリセット" />
                         </StackPanel>
                     </Button>
                     <ToggleButton
@@ -102,19 +114,25 @@
                         Style="{StaticResource ToolbarToggleButtonStyle}">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <SymbolIcon Symbol="ViewAll" />
-                            <TextBlock Text="詳細" />
+                            <TextBlock x:Name="DetailsLabel" Text="詳細" />
                         </StackPanel>
                     </ToggleButton>
                     <Border
-                        Padding="10,4"
+                        MinHeight="32"
+                        Padding="8,2"
                         Background="{ThemeResource LayerFillColorDefaultBrush}"
-                        CornerRadius="8">
+                        CornerRadius="4"
+                        ToolTipService.ToolTip="パーティ人数">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <SymbolIcon Symbol="People" />
-                            <TextBlock VerticalAlignment="Center" Text="人数" />
+                            <TextBlock
+                                x:Name="PartySizeLabel"
+                                VerticalAlignment="Center"
+                                Text="人数" />
                             <TextBox
                                 x:Name="PartySizeTextBox"
-                                Width="64"
+                                Width="56"
+                                MinHeight="28"
                                 HorizontalContentAlignment="Center"
                                 InputScope="Number"
                                 KeyDown="OnPartySizeKeyDown"
@@ -130,21 +148,17 @@
                         Style="{StaticResource ToolbarToggleButtonStyle}">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <SymbolIcon Symbol="Pin" />
-                            <TextBlock Text="最前面" />
+                            <TextBlock x:Name="AlwaysOnTopLabel" Text="最前面" />
                         </StackPanel>
                     </ToggleButton>
                     <Button
                         x:Name="ThemeButton"
-                        Width="44"
+                        Width="32"
+                        Padding="0"
                         Click="OnThemeClick"
+                        Style="{StaticResource ToolbarButtonStyle}"
                         ToolTipService.ToolTip="ライト／ダークテーマを切り替え">
                         <FontIcon x:Name="ThemeIcon" Glyph="&#xE706;" />
-                    </Button>
-                    <Button Click="OnOpenSettingsClick" Style="{StaticResource ToolbarButtonStyle}">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <SymbolIcon Symbol="Setting" />
-                            <TextBlock Text="キャプチャ設定" />
-                        </StackPanel>
                     </Button>
                 </StackPanel>
             </Grid>

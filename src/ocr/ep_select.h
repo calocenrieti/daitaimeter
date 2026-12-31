@@ -28,6 +28,7 @@
 #include <algorithm>
 #include <cstdint>
 #include <cstring>
+#include <functional>
 #include <set>
 #include <string>
 #include <unordered_map>
@@ -157,7 +158,8 @@ inline std::string Describe(const Candidate& candidate) {
 // all is only downloaded when `download` is true, because that fetches a package.
 class Catalog {
 public:
-	Catalog(bool prepare, bool download) : prepare_(prepare), download_(download) {
+	Catalog(bool prepare, bool download, std::function<void(const std::string&)> download_started = {})
+		: prepare_(prepare), download_(download), download_started_(std::move(download_started)) {
 		if (FAILED(WinMLEpCatalogCreate(&catalog_))) catalog_ = nullptr;
 	}
 	~Catalog() {
@@ -193,6 +195,7 @@ public:
 					: "not present (set ep_download to fetch it)";
 				return false;
 			}
+			if (!present && download_started_) download_started_(name);
 			if (FAILED(WinMLEpEnsureReady(ep))) {
 				reason = "preparation failed";
 				return false;
@@ -238,6 +241,7 @@ private:
 	WinMLEpCatalogHandle catalog_ = nullptr;
 	bool prepare_ = true;
 	bool download_ = false;
+	std::function<void(const std::string&)> download_started_;
 	std::set<std::string> registered_;
 	std::set<std::string> attempted_;
 };

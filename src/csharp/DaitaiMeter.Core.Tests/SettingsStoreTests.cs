@@ -30,6 +30,8 @@ public sealed class SettingsStoreTests
         var settings = new SettingsStore(_path).Load();
 
         Assert.AreEqual(AppSettings.DefaultCaptureFps, settings.CaptureFps);
+        Assert.AreEqual(AppSettings.DefaultEncounterIdleTimeoutSeconds, settings.EncounterIdleTimeoutSeconds);
+        Assert.AreEqual(AppSettings.DefaultBackgroundTransparencyPercent, settings.BackgroundTransparencyPercent);
         Assert.AreEqual(AppSettings.DefaultPartySize, settings.PartySize);
         Assert.IsNull(settings.DisplayName);
         Assert.IsFalse(settings.CaptureRegion.IsConfigured);
@@ -43,6 +45,8 @@ public sealed class SettingsStoreTests
         {
             CaptureRegion = new CaptureRegionSettings { X = 10, Y = 20, Width = 300, Height = 400 },
             CaptureFps = 30,
+            EncounterIdleTimeoutSeconds = 240,
+            BackgroundTransparencyPercent = 35,
             OcrCropMargin = 7,
             PartySize = 4,
             DisplayName = "Calocen Rieti",
@@ -67,6 +71,8 @@ public sealed class SettingsStoreTests
         Assert.AreEqual(400, loaded.CaptureRegion.Height);
         Assert.IsTrue(loaded.CaptureRegion.IsConfigured);
         Assert.AreEqual(30, loaded.CaptureFps);
+        Assert.AreEqual(240, loaded.EncounterIdleTimeoutSeconds);
+        Assert.AreEqual(35, loaded.BackgroundTransparencyPercent);
         Assert.AreEqual(7, loaded.OcrCropMargin);
         Assert.AreEqual(4, loaded.PartySize);
         Assert.AreEqual("Calocen Rieti", loaded.DisplayName);
@@ -131,6 +137,28 @@ public sealed class SettingsStoreTests
         File.WriteAllText(_path, """{ "version": 1, "captureFps": 15 }""");
 
         Assert.AreEqual(15, new SettingsStore(_path).Load().CaptureFps);
+    }
+
+    [TestMethod]
+    public void Load_ClampsEncounterIdleTimeout()
+    {
+        Directory.CreateDirectory(_directory);
+        File.WriteAllText(_path, """{ "encounterIdleTimeoutSeconds": 9999 }""");
+
+        Assert.AreEqual(
+            AppSettings.MaxEncounterIdleTimeoutSeconds,
+            new SettingsStore(_path).Load().EncounterIdleTimeoutSeconds);
+    }
+
+    [TestMethod]
+    public void Load_ClampsBackgroundTransparency()
+    {
+        Directory.CreateDirectory(_directory);
+        File.WriteAllText(_path, """{ "backgroundTransparencyPercent": 999 }""");
+
+        Assert.AreEqual(
+            AppSettings.MaxBackgroundTransparencyPercent,
+            new SettingsStore(_path).Load().BackgroundTransparencyPercent);
     }
 
     [TestMethod]

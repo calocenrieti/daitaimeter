@@ -56,6 +56,21 @@ public sealed class AppSettings
     /// <summary>設定できる FPS の上限 (<c>CaptureSetFrameRate</c> に合わせる)。</summary>
     public const int MaxCaptureFps = 240;
 
+    /// <summary>戦闘終了とみなす無通信時間の既定値 (秒)。</summary>
+    public const int DefaultEncounterIdleTimeoutSeconds = 180;
+
+    /// <summary>設定できる戦闘終了タイムアウトの下限 (秒)。</summary>
+    public const int MinEncounterIdleTimeoutSeconds = 1;
+
+    /// <summary>設定できる戦闘終了タイムアウトの上限 (秒)。</summary>
+    public const int MaxEncounterIdleTimeoutSeconds = 3600;
+
+    /// <summary>背景の既定透過度 (%)。</summary>
+    public const int DefaultBackgroundTransparencyPercent = 0;
+
+    /// <summary>設定できる背景透過度の上限 (%)。</summary>
+    public const int MaxBackgroundTransparencyPercent = 100;
+
     /// <summary>書式の版。</summary>
     public int Version { get; set; } = CurrentVersion;
 
@@ -73,6 +88,9 @@ public sealed class AppSettings
 
     /// <summary>キャプチャの FPS。</summary>
     public int CaptureFps { get; set; } = DefaultCaptureFps;
+
+    /// <summary>戦闘終了とみなす無通信時間 (秒)。</summary>
+    public int EncounterIdleTimeoutSeconds { get; set; } = DefaultEncounterIdleTimeoutSeconds;
 
     /// <summary>YOLO bbox の外側をOCRへ渡すときに広げる余白 (px)。</summary>
     public int OcrCropMargin { get; set; } = DefaultOcrCropMargin;
@@ -94,6 +112,9 @@ public sealed class AppSettings
 
     /// <summary>テーマ設定。<c>system</c>、<c>light</c>、<c>dark</c> のいずれか。</summary>
     public string ThemeMode { get; set; } = "system";
+
+    /// <summary>ウィンドウ背景の透過度 (%)。</summary>
+    public int BackgroundTransparencyPercent { get; set; } = DefaultBackgroundTransparencyPercent;
 
     /// <summary>OCR 後の確定ログをデバッグ用に保存するか。</summary>
     public bool SaveRawLogs { get; set; }
@@ -124,9 +145,17 @@ public sealed class AppSettings
 
         Version = CurrentVersion;
         CaptureFps = Math.Clamp(CaptureFps, MinCaptureFps, MaxCaptureFps);
+        EncounterIdleTimeoutSeconds = Math.Clamp(
+            EncounterIdleTimeoutSeconds,
+            MinEncounterIdleTimeoutSeconds,
+            MaxEncounterIdleTimeoutSeconds);
         OcrCropMargin = Math.Clamp(OcrCropMargin, MinOcrCropMargin, MaxOcrCropMargin);
         PartySize = Math.Clamp(PartySize, MinPartySize, MaxPartySize);
         ThemeMode = ThemeMode is "light" or "dark" ? ThemeMode : "system";
+        BackgroundTransparencyPercent = Math.Clamp(
+            BackgroundTransparencyPercent,
+            0,
+            MaxBackgroundTransparencyPercent);
         CaptureRegion ??= new CaptureRegionSettings();
         CaptureRegion.Width = Math.Max(0, CaptureRegion.Width);
         CaptureRegion.Height = Math.Max(0, CaptureRegion.Height);

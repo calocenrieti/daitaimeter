@@ -15,6 +15,7 @@ public static class OcrProbe
     private const string Dll = "ff14dpsdll.dll";
 
     private delegate int ReportCall(byte[]? buffer, uint capacity, out uint required);
+    private delegate void ProgressCallback([MarshalAs(UnmanagedType.LPStr)] string provider);
 
     [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)]
     private static extern int CaptureProbeOcr(byte[]? report, uint capacity, out uint required);
@@ -24,6 +25,7 @@ public static class OcrProbe
         [MarshalAs(UnmanagedType.LPWStr)] string modelDirectory,
         uint width,
         uint height,
+        ProgressCallback? progress,
         byte[]? report,
         uint capacity,
         out uint required);
@@ -42,13 +44,25 @@ public static class OcrProbe
     /// <paramref name="height"/> はキャプチャ範囲のサイズでなければならない。
     /// </remarks>
     /// <returns>選ばれたプロバイダーと所要時間のレポート。</returns>
-    public static string WarmUp(string modelDirectory, int width, int height)
+    public static string WarmUp(
+        string modelDirectory,
+        int width,
+        int height,
+        Action<string>? downloadStarted = null)
     {
         ArgumentException.ThrowIfNullOrEmpty(modelDirectory);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(width);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(height);
+        ProgressCallback? callback = downloadStarted is null ? null : provider => downloadStarted(provider);
         return Read((byte[]? buffer, uint capacity, out uint required) =>
-            CaptureWarmUpOcr(modelDirectory, (uint)width, (uint)height, buffer, capacity, out required));
+            CaptureWarmUpOcr(
+                modelDirectory,
+                (uint)width,
+                (uint)height,
+                callback,
+                buffer,
+                capacity,
+                out required));
     }
 
     private static string Read(ReportCall call)

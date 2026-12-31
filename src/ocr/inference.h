@@ -31,6 +31,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
+#include <functional>
 #include <map>
 #include <memory>
 #include <string>
@@ -114,9 +115,9 @@ struct Config {
 	// Register a Windows ML catalog provider that is present but not ready in this process.
 	// This is cheap and is what makes the catalog providers usable at all.
 	bool ep_prepare = true;
-	// Download a catalog provider that is not present on this machine. Off by default because
-	// the first fetch can be hundreds of megabytes.
-	bool ep_download = false;
+	// Download a catalog provider that is not present on this machine before trying the next one.
+	bool ep_download = true;
+	std::function<void(const std::string&)> ep_download_started;
 	// Optional static shape profile for NvTensorRT-RTX, for example
 	// "images:1x3x640x640,x:64x3x48x320". Empty uses the shapes the pipeline actually feeds.
 	std::string ep_profile;

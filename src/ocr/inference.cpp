@@ -1252,7 +1252,8 @@ struct Pipeline::Impl {
 					return candidate.adapter_index >= 0 && candidate.adapter_index != capture;
 				}), candidates.end());
 		}
-		catalog = std::make_unique<ep_select::Catalog>(config.ep_prepare, config.ep_download);
+		catalog = std::make_unique<ep_select::Catalog>(
+			config.ep_prepare, config.ep_download, config.ep_download_started);
 		std::string trace;
 		for (const auto& candidate : candidates) {
 			std::string reason;

@@ -444,7 +444,7 @@ HRESULT __cdecl CaptureProbeOcr(char* report, uint32_t capacity, uint32_t* requi
 }
 
 HRESULT __cdecl CaptureWarmUpOcr(const wchar_t* model_directory, uint32_t width, uint32_t height,
-	char* report, uint32_t capacity, uint32_t* required) {
+	CaptureOcrProgressCallback progress, char* report, uint32_t capacity, uint32_t* required) {
 	if (required) *required = 0;
 	if (!report && capacity != 0) return E_INVALIDARG;
 	if (!model_directory || width == 0 || height == 0) return E_INVALIDARG;
@@ -459,6 +459,9 @@ HRESULT __cdecl CaptureWarmUpOcr(const wchar_t* model_directory, uint32_t width,
 		config.adapter_index = adapter;
 		config.log.frame_width = static_cast<float>(width);
 		config.log.frame_height = static_cast<float>(height);
+		config.ep_download_started = [progress](const std::string& provider) {
+			if (progress) progress(provider.c_str());
+		};
 		const uint64_t started = NowMs();
 		{
 			// Building the pipeline is what makes a provider compile its engine, so the first real
@@ -538,8 +541,8 @@ HRESULT __cdecl CaptureProbeOcr(char*, uint32_t, uint32_t* required) {
 	return E_NOTIMPL;
 }
 
-HRESULT __cdecl CaptureWarmUpOcr(const wchar_t*, uint32_t, uint32_t, char*, uint32_t,
-	uint32_t* required) {
+HRESULT __cdecl CaptureWarmUpOcr(const wchar_t*, uint32_t, uint32_t, CaptureOcrProgressCallback,
+	char*, uint32_t, uint32_t* required) {
 	if (required) *required = 0;
 	return E_NOTIMPL;
 }

@@ -144,6 +144,9 @@ CAPTURE_API HRESULT __cdecl CaptureDestroyOcr(void* ocr);
 // `required` receives the byte count including the terminator. A report longer than capacity is
 // truncated and still NUL terminated.
 // ---------------------------------------------------------------------------
+typedef void (CALLBACK* CaptureOcrProgressCallback)(const char* provider);
+
 CAPTURE_API HRESULT __cdecl CaptureProbeOcr(char* report, uint32_t capacity, uint32_t* required);
 CAPTURE_API HRESULT __cdecl CaptureWarmUpOcr(const wchar_t* model_directory, uint32_t width,
-	uint32_t height, char* report, uint32_t capacity, uint32_t* required);
+	uint32_t height, CaptureOcrProgressCallback progress, char* report, uint32_t capacity,
+	uint32_t* required);
