@@ -29,11 +29,11 @@
                     ColumnSpacing="12"
                     Visibility="{x:Bind RowVisibility, Mode=OneWay}">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="160" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="90" />
-                    <ColumnDefinition Width="90" />
-                    <ColumnDefinition Width="110" />
+                    <ColumnDefinition Width="*" MinWidth="0" MaxWidth="160" />
+                    <ColumnDefinition Width="*" MinWidth="130" />
+                    <ColumnDefinition Width="*" MinWidth="0" MaxWidth="90" />
+                    <ColumnDefinition Width="*" MinWidth="0" MaxWidth="90" />
+                    <ColumnDefinition Width="*" MinWidth="0" MaxWidth="110" />
                 </Grid.ColumnDefinitions>
                 <TextBlock
                     VerticalAlignment="Center"
@@ -53,21 +53,24 @@
                     HorizontalAlignment="Right"
                     VerticalAlignment="Center"
                     FontFamily="Consolas"
-                    Text="{x:Bind DpsText, Mode=OneWay}" />
+                    Text="{x:Bind DpsText, Mode=OneWay}"
+                    TextTrimming="CharacterEllipsis" />
                 <TextBlock
                     Grid.Column="3"
                     HorizontalAlignment="Right"
                     VerticalAlignment="Center"
                     FontFamily="Consolas"
                     Opacity="0.7"
-                    Text="{x:Bind PeakDpsText, Mode=OneWay}" />
+                    Text="{x:Bind PeakDpsText, Mode=OneWay}"
+                    TextTrimming="CharacterEllipsis" />
                 <TextBlock
                     Grid.Column="4"
                     HorizontalAlignment="Right"
                     VerticalAlignment="Center"
                     FontFamily="Consolas"
                     Opacity="0.7"
-                    Text="{x:Bind DamageText, Mode=OneWay}" />
+                    Text="{x:Bind DamageText, Mode=OneWay}"
+                    TextTrimming="CharacterEllipsis" />
                 </Grid>
             </Grid>
         </DataTemplate>
@@ -179,7 +182,7 @@
 
         <Grid Grid.Row="2" ColumnSpacing="12">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" MinWidth="520" />
+                <ColumnDefinition Width="*" MinWidth="178" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <Grid RowSpacing="2">
@@ -189,11 +192,11 @@
                 </Grid.RowDefinitions>
                 <Grid Padding="0,0,0,4" ColumnSpacing="12">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="160" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="90" />
-                        <ColumnDefinition Width="90" />
-                        <ColumnDefinition Width="110" />
+                        <ColumnDefinition Width="*" MinWidth="0" MaxWidth="160" />
+                        <ColumnDefinition Width="*" MinWidth="130" />
+                        <ColumnDefinition Width="*" MinWidth="0" MaxWidth="90" />
+                        <ColumnDefinition Width="*" MinWidth="0" MaxWidth="90" />
+                        <ColumnDefinition Width="*" MinWidth="0" MaxWidth="110" />
                     </Grid.ColumnDefinitions>
                     <TextBlock Grid.Column="2" HorizontalAlignment="Right" Opacity="0.6" Text="DPS" />
                     <TextBlock Grid.Column="3" HorizontalAlignment="Right" Opacity="0.6" Text="最大DPS" />

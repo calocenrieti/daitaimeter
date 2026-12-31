@@ -32,6 +32,7 @@ internal static class InfoDialogs
         });
         panel.Children.Add(Note(AppLinks.Description));
         panel.Children.Add(Note(AppLinks.Disclaimer));
+        panel.Children.Add(Link("サポートサイト", AppLinks.Support));
         panel.Children.Add(Link("GitHub", AppLinks.GitHub));
         panel.Children.Add(Link("不具合報告", AppLinks.Issues));
         panel.Children.Add(Link("寄付", AppLinks.Donation));

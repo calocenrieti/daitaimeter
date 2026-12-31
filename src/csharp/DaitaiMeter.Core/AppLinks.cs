@@ -6,6 +6,9 @@ public static class AppLinks
     /// <summary>アプリ名。</summary>
     public const string AppName = "だいたいめーたー";
 
+    /// <summary>サポートサイト。</summary>
+    public const string Support = "https://calocenrieti.com/blog/daitaimeter/";
+
     /// <summary>GitHub のリポジトリ。</summary>
     public const string GitHub = "https://github.com/calocenrieti/daitaimeter";
 
