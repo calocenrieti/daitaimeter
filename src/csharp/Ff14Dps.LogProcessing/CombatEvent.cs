@@ -21,6 +21,12 @@ public enum CombatEventType
     /// <summary>アクションを唱えた。</summary>
     Cast,
 
+    /// <summary>アクションの詠唱を中断した。</summary>
+    CastInterrupted,
+
+    /// <summary>攻撃などの構えに入った。</summary>
+    Preparation,
+
     /// <summary>敵視が上昇した。</summary>
     Enmity,
 }
@@ -123,6 +129,8 @@ public sealed class CombatEvent
         CombatEventType.BuffGain => $"{Target ?? "?"} +{Action}",
         CombatEventType.BuffFade => $"{Target ?? "?"} -{Action}",
         CombatEventType.Cast => $"{Source ?? "?"} cast {Action}",
+        CombatEventType.CastInterrupted => $"{Source ?? "?"} interrupted {Action}",
+        CombatEventType.Preparation => $"{Source ?? "?"} preparing {Action}",
         CombatEventType.Enmity => $"{Target ?? "?"} enmity",
         _ => RawText,
     };

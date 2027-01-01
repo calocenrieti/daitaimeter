@@ -411,6 +411,39 @@ public sealed class BattleLogParserTests
     }
 
     [TestMethod]
+    public void Parse_Preparation_ReadsSourceAndAction()
+    {
+        var events = _parser.Parse("エヌオーは「無の活性」の構え。", 1000);
+
+        Assert.AreEqual(1, events.Count);
+        Assert.AreEqual(CombatEventType.Preparation, events[0].Type);
+        Assert.AreEqual("エヌオー", events[0].Source);
+        Assert.AreEqual("無の活性", events[0].Action);
+    }
+
+    [TestMethod]
+    public void Parse_SourceLessPreparation_StillReadsAction()
+    {
+        var events = _parser.Parse("「[POP][BUFF]零の型」の構え。", 1000);
+
+        Assert.AreEqual(1, events.Count);
+        Assert.AreEqual(CombatEventType.Preparation, events[0].Type);
+        Assert.IsNull(events[0].Source);
+        Assert.AreEqual("零の型", events[0].Action);
+    }
+
+    [TestMethod]
+    public void Parse_CastInterrupted_ReadsSourceAndAction()
+    {
+        var events = _parser.Parse("Nona Mona@Bahamutは「フレアスター」の詠唱を中断した。", 1000);
+
+        Assert.AreEqual(1, events.Count);
+        Assert.AreEqual(CombatEventType.CastInterrupted, events[0].Type);
+        Assert.AreEqual("Nona Mona@Bahamut", events[0].Source);
+        Assert.AreEqual("フレアスター", events[0].Action);
+    }
+
+    [TestMethod]
     public void Parse_Enmity_ReadsTarget()
     {
         var events = _parser.Parse("Rey Quadrifoglio@Tiamatの「サモン・フェニックス」⇒護竜アルシュベルドの敵視をアップ。", 1000);

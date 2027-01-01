@@ -18,9 +18,11 @@
 #include <cstring>
 #include <fstream>
 #include <iostream>
+#include <iterator>
 #include <limits>
 #include <map>
 #include <memory>
+#include <set>
 #include <sstream>
 #include <stdexcept>
 #include <string>
@@ -1304,6 +1306,11 @@ struct Pipeline::Impl {
 		std::string session_error;
 		const ep_select::Candidate recognizer_candidate =
 			(gpu_ocr && use_gpu) ? candidate : CpuCandidate();
+		// TensorRT RTX only accepts a fully static shape, so the candidate is tested with the
+		// batch the pipeline will actually feed it.
+		const unsigned recognizer_batch = config.ocr_batch != 0 ? config.ocr_batch
+			: (recognizer_candidate.provider == "NvTensorRTRTXExecutionProvider"
+				? kTensorRtOcrBatch : 0);
 		try {
 			if (!InitializeCachedSession(detector_session, config.detector_model, candidate,
 				DetectorProfile(), session_error, detector_cache)) {
@@ -1314,11 +1321,6 @@ struct Pipeline::Impl {
 				reason = "detector placed no nodes on " + candidate.provider;
 				return false;
 			}
-			// TensorRT RTX only accepts a fully static shape, so the candidate is tested with the
-			// batch the pipeline will actually feed it.
-			const unsigned recognizer_batch = config.ocr_batch != 0 ? config.ocr_batch
-				: (recognizer_candidate.provider == "NvTensorRTRTXExecutionProvider"
-					? kTensorRtOcrBatch : 0);
 			// Only DirectML on the capture adapter can keep the crop tensor on the GPU. Every other
 			// provider reads the crops back, but the recognizer model is the same either way: it
 			// already reduced the logits to one index and one probability per step.
@@ -1352,6 +1354,16 @@ struct Pipeline::Impl {
 			recognizer_candidate.provider == "NvTensorRTRTXExecutionProvider") {
 			config.ocr_batch = kTensorRtOcrBatch;
 		}
+		std::vector<std::filesystem::path> current_models;
+		if (candidate.provider != "CPUExecutionProvider") {
+			current_models.push_back(CompiledModelPath(config.detector_model, candidate,
+				DetectorProfile()));
+		}
+		if (recognizer_candidate.provider != "CPUExecutionProvider") {
+			current_models.push_back(CompiledModelPath(config.recognizer_model,
+				recognizer_candidate, RecognizerProfile(recognizer_batch)));
+		}
+		PruneCompiledModels(current_models);
 		return true;
 	}
 
@@ -1397,8 +1409,7 @@ struct Pipeline::Impl {
 		return hash;
 	}
 
-	std::filesystem::path CompiledModelPath(const std::filesystem::path& model,
-		const ep_select::Candidate& candidate, const ep_select::Profile& profile) {
+	static std::filesystem::path CompiledModelRoot() {
 		wchar_t local_app_data[MAX_PATH]{};
 		const DWORD length = GetEnvironmentVariableW(L"LOCALAPPDATA", local_app_data,
 			static_cast<DWORD>(std::size(local_app_data)));
@@ -1407,11 +1418,16 @@ struct Pipeline::Impl {
 			: std::filesystem::temp_directory_path();
 		root /= "DaitaiMeter";
 		root /= "compiled-models";
-
 		std::error_code error;
 		std::filesystem::create_directories(root, error);
+		return root;
+	}
+
+	std::filesystem::path CompiledModelPath(const std::filesystem::path& model,
+		const ep_select::Candidate& candidate, const ep_select::Profile& profile) {
+		std::error_code error;
 		std::ostringstream key;
-		key << model.generic_string() << '|'
+		key << model.filename().generic_string() << '|'
 			<< candidate.provider << '|'
 			<< candidate.adapter_index << '|'
 			<< candidate.vendor << '|'
@@ -1420,16 +1436,72 @@ struct Pipeline::Impl {
 			<< profile.opt << '|'
 			<< profile.max << '|'
 			<< std::filesystem::file_size(model, error) << '|'
-			<< FileFingerprint(model);
-		const auto modified = std::filesystem::last_write_time(model, error);
-		if (!error) {
-			key << '|' << modified.time_since_epoch().count();
-		}
-		key << '|' << Ort::GetVersionString();
+			<< FileFingerprint(model) << '|'
+			<< Ort::GetVersionString();
 		std::ostringstream name;
 		name << model.stem().string() << '-'
 			<< std::hex << Fingerprint(key.str()) << ".onnx";
-		return root / name.str();
+		return CompiledModelRoot() / name.str();
+	}
+
+	static bool IsEngineNameCharacter(unsigned char value) {
+		return (value >= 'A' && value <= 'Z') || (value >= 'a' && value <= 'z') ||
+			(value >= '0' && value <= '9') || value == '_' || value == '-' || value == '.';
+	}
+
+	static std::set<std::string> EngineReferences(
+		const std::filesystem::path& compiled_model) {
+		std::set<std::string> references;
+		std::ifstream file(compiled_model, std::ios::binary);
+		if (!file) return references;
+		const std::string contents((std::istreambuf_iterator<char>(file)),
+			std::istreambuf_iterator<char>());
+		constexpr char suffix[] = ".engine";
+		for (size_t suffix_at = contents.find(suffix); suffix_at != std::string::npos;
+			suffix_at = contents.find(suffix, suffix_at + std::size(suffix) - 1)) {
+			size_t begin = suffix_at;
+			while (begin != 0 && IsEngineNameCharacter(
+				static_cast<unsigned char>(contents[begin - 1]))) {
+				--begin;
+			}
+			const size_t end = suffix_at + std::size(suffix) - 1;
+			if (end > begin) references.insert(contents.substr(begin, end - begin));
+		}
+		return references;
+	}
+
+	static void PruneCompiledModels(const std::vector<std::filesystem::path>& current_models) {
+		const std::filesystem::path root = CompiledModelRoot();
+		std::set<std::filesystem::path> keep;
+		std::set<std::string> referenced_engines;
+		for (const auto& model : current_models) {
+			if (!std::filesystem::exists(model)) continue;
+			keep.insert(model.filename());
+			const auto references = EngineReferences(model);
+			referenced_engines.insert(references.begin(), references.end());
+		}
+		if (keep.empty()) return;
+
+		std::error_code error;
+		for (std::filesystem::directory_iterator entry(root, error), end; !error && entry != end;
+			entry.increment(error)) {
+			const std::filesystem::path path = entry->path();
+			if (entry->is_regular_file(error) && path.extension() == L".onnx" &&
+				keep.count(path.filename()) == 0) {
+				std::error_code ignored;
+				std::filesystem::remove(path, ignored);
+			}
+		}
+		error.clear();
+		for (std::filesystem::directory_iterator entry(root, error), end; !error && entry != end;
+			entry.increment(error)) {
+			const std::filesystem::path path = entry->path();
+			if (entry->is_regular_file(error) && path.extension() == L".engine" &&
+				referenced_engines.count(path.filename().string()) == 0) {
+				std::error_code ignored;
+				std::filesystem::remove(path, ignored);
+			}
+		}
 	}
 
 	bool InitializeCachedSession(Session& session, const std::filesystem::path& model,

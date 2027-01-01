@@ -19,8 +19,11 @@ public enum EncounterTrigger
     /// <summary>敵視の上昇。</summary>
     Enmity = 8,
 
-    /// <summary>既定。ダメージ・回復・敵視で開始する。</summary>
-    Default = Damage | Heal | Enmity,
+    /// <summary>バフまたはデバフの付与。</summary>
+    BuffGain = 16,
+
+    /// <summary>既定。ダメージ・回復・敵視・効果付与で開始する。</summary>
+    Default = Damage | Heal | Enmity | BuffGain,
 }
 
 /// <summary>
@@ -40,8 +43,8 @@ public enum EncounterTrigger
 /// </remarks>
 public sealed class EncounterTracker
 {
-    /// <summary>既定の終了判定 (3 分)。</summary>
-    public const long DefaultIdleTimeoutMs = 180_000;
+    /// <summary>既定の終了判定 (90 秒)。</summary>
+    public const long DefaultIdleTimeoutMs = 90_000;
 
     private readonly DpsAggregator _aggregator = new();
     private readonly List<Encounter> _completed = new();
@@ -177,6 +180,7 @@ public sealed class EncounterTracker
         CombatEventType.Heal => Triggers.HasFlag(EncounterTrigger.Heal),
         CombatEventType.Cast => Triggers.HasFlag(EncounterTrigger.Cast),
         CombatEventType.Enmity => Triggers.HasFlag(EncounterTrigger.Enmity),
+        CombatEventType.BuffGain => Triggers.HasFlag(EncounterTrigger.BuffGain),
         _ => false,
     };
 

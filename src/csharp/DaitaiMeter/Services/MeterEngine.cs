@@ -134,6 +134,7 @@ internal sealed class MeterEngine : IDisposable
         VideoReplayDecoder? replay = null;
         DebugLogWriter? debugLogs = null;
         DebugVideoRecorder? video = null;
+        TimelineSessionRecorder? timeline = null;
         IntPtr targetWindow = IntPtr.Zero;
         var status = "準備中";
         var dropped = 0UL;
@@ -223,6 +224,11 @@ internal sealed class MeterEngine : IDisposable
 
             var lastPublish = 0L;
             var runStartedAt = NowMs();
+            var timelineOriginMs = replay is null ? runStartedAt : 0L;
+            timeline = TimelineSessionRecorder.CreateAsync(
+                settings,
+                timelineOriginMs,
+                token).GetAwaiter().GetResult();
             var replayStartedAt = runStartedAt;
             var recordsSeen = 0;
             var damageEventsSeen = 0;
@@ -256,7 +262,9 @@ internal sealed class MeterEngine : IDisposable
                         {
                             recordsSeen++;
                             debugLogs?.WriteRaw(record);
-                            damageEventsSeen += Feed(parser, tracker, record, settings.DisplayName, actorNames, debugLogs);
+                            damageEventsSeen += Feed(
+                                parser, tracker, record, settings.DisplayName, actorNames, debugLogs,
+                                timeline);
                         }
                         now = checked((long)(replay.Info.DurationSeconds * 1000));
                         tracker.Update(now);
@@ -271,7 +279,9 @@ internal sealed class MeterEngine : IDisposable
                     {
                         recordsSeen++;
                         debugLogs?.WriteRaw(record);
-                        damageEventsSeen += Feed(parser, tracker, record, settings.DisplayName, actorNames, debugLogs);
+                        damageEventsSeen += Feed(
+                            parser, tracker, record, settings.DisplayName, actorNames, debugLogs,
+                            timeline);
                     }
                     dropped = source.DroppedCount;
 
@@ -286,7 +296,9 @@ internal sealed class MeterEngine : IDisposable
                     {
                         recordsSeen++;
                         debugLogs?.WriteRaw(record);
-                        damageEventsSeen += Feed(parser, tracker, record, settings.DisplayName, actorNames, debugLogs);
+                        damageEventsSeen += Feed(
+                            parser, tracker, record, settings.DisplayName, actorNames, debugLogs,
+                            timeline);
                     }
 
                     dropped = source.DroppedCount;
@@ -303,6 +315,7 @@ internal sealed class MeterEngine : IDisposable
                     var visibleStatus = recordsSeen >= 5 && damageEventsSeen == 0 && now - runStartedAt >= 10_000
                         ? "計測範囲からDPSログを検出できません。バトルログの表示タブとキャプチャ範囲を確認してください"
                         : status;
+                    visibleStatus = WithTimelineStatus(visibleStatus, timeline);
                     Publish(snapshot, tracker.InCombat, true, visibleStatus, dropped,
                         replayPath, replay is not null ? now : null,
                         replay?.Info.DurationSeconds);
@@ -331,7 +344,7 @@ internal sealed class MeterEngine : IDisposable
                 ? tracker.Aggregator.Snapshot(NowMs())
                 : tracker.Aggregator.Snapshot();
             Publish(finalSnapshot, tracker.InCombat, false,
-                replayCompleted ? "動画リプレイ完了" : "停止中", dropped,
+                WithTimelineStatus(replayCompleted ? "動画リプレイ完了" : "停止中", timeline), dropped,
                 replayPath,
                 replayCompleted && replay is not null ? checked((long)(replay.Info.DurationSeconds * 1000)) : null,
                 replay?.Info.DurationSeconds);
@@ -339,6 +352,22 @@ internal sealed class MeterEngine : IDisposable
             // ネイティブ OCR セッションの破棄で frames.jsonl のハンドルを先に閉じる。
             ocr?.Dispose();
             ocr = null;
+            if (timeline is not null)
+            {
+                try
+                {
+                    timeline.CompleteAsync().GetAwaiter().GetResult();
+                }
+                catch (Exception exception) when (
+                    exception is IOException or UnauthorizedAccessException or InvalidOperationException)
+                {
+                    Publish(null, false, false, "タイムラインログの保存に失敗しました: " + exception.Message, dropped);
+                }
+                finally
+                {
+                    timeline.DisposeAsync().AsTask().GetAwaiter().GetResult();
+                }
+            }
             debugLogs?.Dispose();
             if (video is not null)
             {
@@ -378,12 +407,14 @@ internal sealed class MeterEngine : IDisposable
         LogRecord record,
         string? localPlayerName,
         NameAnonymizer actorNames,
-        DebugLogWriter? debugLogs)
+        DebugLogWriter? debugLogs,
+        TimelineSessionRecorder? timeline)
     {
         var damageEvents = 0;
         foreach (var parsed in parser.Parse(record))
         {
             var combatEvent = CanonicalizeSource(parsed, actorNames);
+            timeline?.AppendAsync(combatEvent, CancellationToken.None).GetAwaiter().GetResult();
             tracker.Pets.TryRegisterOwnerFromCast(combatEvent);
             if (!DpsDamagePolicy.ShouldInclude(combatEvent, localPlayerName))
             {
@@ -441,6 +472,11 @@ internal sealed class MeterEngine : IDisposable
             Notes = combatEvent.Notes,
         };
     }
+
+    private static string WithTimelineStatus(string status, TimelineSessionRecorder? timeline) =>
+        timeline?.FailureMessage is { Length: > 0 } message
+            ? $"{status} ／ タイムラインログの保存を停止しました: {message}"
+            : status;
 
     private void Publish(DpsSnapshot? snapshot, bool inCombat, bool isRunning, string status, ulong dropped,
         string? replayPath = null, long? replayPositionMs = null, double? replayDurationSeconds = null) =>

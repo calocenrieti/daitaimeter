@@ -464,8 +464,8 @@ HRESULT __cdecl CaptureWarmUpOcr(const wchar_t* model_directory, uint32_t width,
 		};
 		const uint64_t started = NowMs();
 		{
-			// Building the pipeline is what makes a provider compile its engine, so the first real
-			// measurement does not pay for it.
+			// Building the pipeline reuses a valid compiled model or creates it if missing, so the
+			// first real measurement does not pay for a compile.
 			ocr::inference::Pipeline pipeline(config, LUID{}, width, height);
 			const uint64_t elapsed = NowMs() - started;
 			if (!pipeline.valid()) {

@@ -7,7 +7,7 @@
     <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
     <RootNamespace>DaitaiMeter</RootNamespace>
     <AssemblyName>DaitaiMeter</AssemblyName>
-    <Version>1.0.5.0</Version>
+    <Version>1.1.1.0</Version>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <Platforms>x64</Platforms>
     <PlatformTarget>x64</PlatformTarget>
@@ -69,10 +69,7 @@
     dotnet build は vcxproj をビルドできないので、その場合は参照しない。
   -->
   <ItemGroup Condition="'$(MSBuildRuntimeType)' != 'Core'">
-    <ProjectReference Include="$(MSBuildProjectDirectory)\..\..\ff14dpsdll.vcxproj"
-                      ReferenceOutputAssembly="false"
-                      SkipGetTargetFrameworkProperties="true"
-                      Private="false" />
+    <ProjectReference Include="$(MSBuildProjectDirectory)\..\..\ff14dpsdll.vcxproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" Private="false" />
   </ItemGroup>
 
   <ItemGroup>
@@ -88,6 +85,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Page Remove="Views\TimelinePage.xaml" />
+  </ItemGroup>
+
+  <ItemGroup>
     <None Include="GenerateNuGetLicenses.ps1" />
     <None Include="CopyNativeDll.ps1" />
     <Content Include="$(MSBuildProjectDirectory)\..\..\..\LICENSE.txt" Link="LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
@@ -99,6 +100,11 @@
     <Content Include="$(MSBuildProjectDirectory)\..\..\..\model\best_fp16.onnx" Link="model\best_fp16.onnx" CopyToOutputDirectory="PreserveNewest" Condition="Exists('$(MSBuildProjectDirectory)\..\..\..\model\best_fp16.onnx')" />
     <Content Include="$(MSBuildProjectDirectory)\..\..\..\model\PP-OCRv6_small_rec_argmax_fp16.onnx" Link="model\PP-OCRv6_small_rec_argmax_fp16.onnx" CopyToOutputDirectory="PreserveNewest" Condition="Exists('$(MSBuildProjectDirectory)\..\..\..\model\PP-OCRv6_small_rec_argmax_fp16.onnx')" />
     <Content Include="$(MSBuildProjectDirectory)\..\..\..\model\ppocrv6_dict.txt" Link="model\ppocrv6_dict.txt" CopyToOutputDirectory="PreserveNewest" Condition="Exists('$(MSBuildProjectDirectory)\..\..\..\model\ppocrv6_dict.txt')" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Update="Views\TimelinePage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </None>
   </ItemGroup>
 
   <Target Name="CheckModelFiles" AfterTargets="Build">

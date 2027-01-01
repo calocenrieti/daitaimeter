@@ -33,7 +33,7 @@ public sealed class CaptureRegionSettings
 public sealed class AppSettings
 {
     /// <summary>設定ファイルの書式。</summary>
-    public const int CurrentVersion = 2;
+    public const int CurrentVersion = 3;
 
     /// <summary>キャプチャの既定 FPS。</summary>
     public const int DefaultCaptureFps = 30;
@@ -50,6 +50,9 @@ public sealed class AppSettings
     /// <summary>版 1 の既定 FPS。読み込み時に新しい既定へ移すために覚えておく。</summary>
     private const int LegacyDefaultCaptureFps = 10;
 
+    /// <summary>版 2 の戦闘終了タイムアウト。新しい既定へ移すために覚えておく。</summary>
+    private const int LegacyDefaultEncounterIdleTimeoutSeconds = 180;
+
     /// <summary>設定できる FPS の下限。</summary>
     public const int MinCaptureFps = 1;
 
@@ -57,13 +60,22 @@ public sealed class AppSettings
     public const int MaxCaptureFps = 240;
 
     /// <summary>戦闘終了とみなす無通信時間の既定値 (秒)。</summary>
-    public const int DefaultEncounterIdleTimeoutSeconds = 180;
+    public const int DefaultEncounterIdleTimeoutSeconds = 90;
 
     /// <summary>設定できる戦闘終了タイムアウトの下限 (秒)。</summary>
     public const int MinEncounterIdleTimeoutSeconds = 1;
 
     /// <summary>設定できる戦闘終了タイムアウトの上限 (秒)。</summary>
     public const int MaxEncounterIdleTimeoutSeconds = 3600;
+
+    /// <summary>タイムライン用テンポラリーセッションの既定保持件数。</summary>
+    public const int DefaultTimelineTemporarySessionCount = 5;
+
+    /// <summary>タイムライン用テンポラリーセッションの最小保持件数。</summary>
+    public const int MinTimelineTemporarySessionCount = 1;
+
+    /// <summary>タイムライン用テンポラリーセッションの最大保持件数。</summary>
+    public const int MaxTimelineTemporarySessionCount = 100;
 
     /// <summary>背景の既定透過度 (%)。</summary>
     public const int DefaultBackgroundTransparencyPercent = 0;
@@ -122,6 +134,12 @@ public sealed class AppSettings
     /// <summary>DPS 計算に渡したダメージイベントをデバッグ用に保存するか。</summary>
     public bool SaveDpsCalculationText { get; set; }
 
+    /// <summary>タイムライン生成用の匿名化済みバトルログを一時保存するか。</summary>
+    public bool SaveTimelineLogs { get; set; } = true;
+
+    /// <summary>一時保存するタイムラインセッションの最大件数。</summary>
+    public int TimelineTemporarySessionCount { get; set; } = DefaultTimelineTemporarySessionCount;
+
     /// <summary>FFmpeg でキャプチャ動画を保存するか。</summary>
     public bool SaveDebugVideo { get; set; }
 
@@ -142,6 +160,10 @@ public sealed class AppSettings
         {
             CaptureFps = DefaultCaptureFps;
         }
+        if (Version < 3 && EncounterIdleTimeoutSeconds == LegacyDefaultEncounterIdleTimeoutSeconds)
+        {
+            EncounterIdleTimeoutSeconds = DefaultEncounterIdleTimeoutSeconds;
+        }
 
         Version = CurrentVersion;
         CaptureFps = Math.Clamp(CaptureFps, MinCaptureFps, MaxCaptureFps);
@@ -151,6 +173,10 @@ public sealed class AppSettings
             MaxEncounterIdleTimeoutSeconds);
         OcrCropMargin = Math.Clamp(OcrCropMargin, MinOcrCropMargin, MaxOcrCropMargin);
         PartySize = Math.Clamp(PartySize, MinPartySize, MaxPartySize);
+        TimelineTemporarySessionCount = Math.Clamp(
+            TimelineTemporarySessionCount,
+            MinTimelineTemporarySessionCount,
+            MaxTimelineTemporarySessionCount);
         ThemeMode = ThemeMode is "light" or "dark" ? ThemeMode : "system";
         BackgroundTransparencyPercent = Math.Clamp(
             BackgroundTransparencyPercent,

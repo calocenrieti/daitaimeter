@@ -53,7 +53,8 @@ public static class DpsDamagePolicy
         return Levenshtein.Similarity(value, expected);
     }
 
-    private static bool LooksLikePlayerName(string value)
+    /// <summary>名前がラテン文字主体のプレイヤー名として見えるか。</summary>
+    public static bool LooksLikePlayerName(string value)
     {
         if (value.Length == 0)
         {

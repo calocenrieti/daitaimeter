@@ -41,13 +41,11 @@ public sealed partial class DpsPage : Page
 
         _showDetails = AppState.Settings.ShowDetails;
         DetailsToggle.IsChecked = _showDetails;
-        AlwaysOnTopToggle.IsChecked = AppState.Settings.AlwaysOnTop;
         PartySizeTextBox.Text = AppState.Settings.PartySize.ToString();
         CaptureToggle.IsChecked = AppState.Engine.IsRunning;
         TaskbarBadge.SetBusy(AppState.Engine.IsRunning);
         UpdateCaptureButton();
         UpdateToolbarLayout();
-        UpdateThemeIcon();
 
         AppState.Engine.Updated += OnEngineUpdated;
         AppState.SettingsSaved += OnSettingsSaved;
@@ -104,10 +102,8 @@ public sealed partial class DpsPage : Page
     {
         _showDetails = AppState.Settings.ShowDetails;
         DetailsToggle.IsChecked = _showDetails;
-        AlwaysOnTopToggle.IsChecked = AppState.Settings.AlwaysOnTop;
         PartySizeTextBox.Text = AppState.Settings.PartySize.ToString();
         App.ApplyTheme(AppState.Settings.ThemeMode);
-        UpdateThemeIcon();
         Refresh();
     }
 
@@ -317,48 +313,11 @@ public sealed partial class DpsPage : Page
         StatusText.Text = "ダメージをリセットしました";
     }
 
-    private void OnThemeClick(object sender, RoutedEventArgs e)
-    {
-        AppState.Settings.ThemeMode = ActualTheme == ElementTheme.Dark ? "light" : "dark";
-        App.ApplyTheme(AppState.Settings.ThemeMode);
-        AppState.Save();
-        UpdateThemeIcon();
-    }
-
-    private void UpdateThemeIcon()
-    {
-        var dark = AppState.Settings.ThemeMode switch
-        {
-            "dark" => true,
-            "light" => false,
-            _ => ActualTheme == ElementTheme.Dark,
-        };
-        if (FindName("ThemeIcon") is FontIcon icon)
-        {
-            icon.Glyph = dark ? "\uE706" : "\uE708";
-        }
-
-        if (FindName("ThemeButton") is Button button)
-        {
-            ToolTipService.SetToolTip(
-                button,
-                dark ? "ライトテーマに切り替え" : "ダークテーマに切り替え");
-        }
-    }
-
     private void OnDetailsClick(object sender, RoutedEventArgs e)
     {
         _showDetails = DetailsToggle.IsChecked == true;
         AppState.Settings.ShowDetails = _showDetails;
         AppState.Save();
-    }
-
-    private void OnAlwaysOnTopClick(object sender, RoutedEventArgs e)
-    {
-        var on = AlwaysOnTopToggle.IsChecked == true;
-        AppState.Settings.AlwaysOnTop = on;
-        AppState.Save();
-        MainWindow.Instance?.ApplyAlwaysOnTop(on);
     }
 
     private void OnSizeChanged(object sender, SizeChangedEventArgs e) => UpdateToolbarLayout();
@@ -371,7 +330,6 @@ public sealed partial class DpsPage : Page
         ResetLabel.Visibility = visibility;
         DetailsLabel.Visibility = visibility;
         PartySizeLabel.Visibility = visibility;
-        AlwaysOnTopLabel.Visibility = visibility;
     }
 
     private void UpdateCaptureButton()

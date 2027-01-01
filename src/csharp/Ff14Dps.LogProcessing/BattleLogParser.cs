@@ -223,6 +223,34 @@ public sealed partial class BattleLogParser
                 action: CleanAction(match.Groups["buff"].Value)));
         }
 
+        match = CastInterruptedPattern().Match(body);
+        if (match.Success)
+        {
+            return Event(Create(
+                CombatEventType.CastInterrupted, timestampMs, raw, uncertain, noteList,
+                source: CleanName(match.Groups["src"].Value),
+                action: CleanAction(match.Groups["act"].Value)));
+        }
+
+        match = PreparationPattern().Match(body);
+        if (!match.Success)
+        {
+            match = SourceLessPreparationPattern().Match(body);
+        }
+
+        if (match.Success)
+        {
+            var source = match.Groups["src"].Success
+                ? CleanName(match.Groups["src"].Value)
+                : null;
+            var action = CleanAction(match.Groups["act"].Value);
+            RememberPending(source, action, timestampMs);
+            return Event(Create(
+                CombatEventType.Preparation, timestampMs, raw, uncertain, noteList,
+                source: source,
+                action: action));
+        }
+
         match = CastPattern().Match(body);
         if (!match.Success)
         {
@@ -804,6 +832,15 @@ public sealed partial class BattleLogParser
 
     [GeneratedRegex("^(?<target>[^「」]+?)の「(?<buff>[^」]*)」が切れた")]
     private static partial Regex BuffFadePattern();
+
+    [GeneratedRegex("^(?<src>[^「」]+?)は「(?<act>[^」]*)」の詠唱を中断した")]
+    private static partial Regex CastInterruptedPattern();
+
+    [GeneratedRegex("^(?<src>[^「」]+?)は「(?<act>[^」]*)」の構え")]
+    private static partial Regex PreparationPattern();
+
+    [GeneratedRegex("^「(?<act>[^」]*)」の構え")]
+    private static partial Regex SourceLessPreparationPattern();
 
     [GeneratedRegex("^(?<src>[^「」]+?)は「(?<act>[^」]*)」を唱えた")]
     private static partial Regex CastPattern();

@@ -24,9 +24,26 @@ public sealed class EncounterTrackerTests
     };
 
     [TestMethod]
-    public void DefaultIdleTimeout_IsThreeMinutes()
+    public void DefaultIdleTimeout_IsNinetySeconds()
     {
-        Assert.AreEqual(180_000L, EncounterTracker.DefaultIdleTimeoutMs);
+        Assert.AreEqual(90_000L, EncounterTracker.DefaultIdleTimeoutMs);
+    }
+
+    [TestMethod]
+    public void Add_StartsEncounterOnBuffGain()
+    {
+        var tracker = new EncounterTracker();
+
+        tracker.Add(new CombatEvent
+        {
+            Type = CombatEventType.BuffGain,
+            Target = "A",
+            Action = "Buff",
+            TimestampMs = 1_000,
+        });
+
+        Assert.IsTrue(tracker.InCombat);
+        Assert.AreEqual(1_000L, tracker.Current!.StartMs);
     }
 
     [TestMethod]

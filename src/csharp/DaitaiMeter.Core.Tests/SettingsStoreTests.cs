@@ -33,6 +33,8 @@ public sealed class SettingsStoreTests
         Assert.AreEqual(AppSettings.DefaultEncounterIdleTimeoutSeconds, settings.EncounterIdleTimeoutSeconds);
         Assert.AreEqual(AppSettings.DefaultBackgroundTransparencyPercent, settings.BackgroundTransparencyPercent);
         Assert.AreEqual(AppSettings.DefaultPartySize, settings.PartySize);
+        Assert.AreEqual(AppSettings.DefaultTimelineTemporarySessionCount, settings.TimelineTemporarySessionCount);
+        Assert.IsTrue(settings.SaveTimelineLogs);
         Assert.IsNull(settings.DisplayName);
         Assert.IsFalse(settings.CaptureRegion.IsConfigured);
     }
@@ -56,6 +58,8 @@ public sealed class SettingsStoreTests
             ThemeMode = "dark",
             SaveRawLogs = true,
             SaveDpsCalculationText = true,
+            SaveTimelineLogs = false,
+            TimelineTemporarySessionCount = 12,
             SaveDebugVideo = true,
             DisablePlayerAnonymization = true,
             WindowWidth = 640,
@@ -82,6 +86,8 @@ public sealed class SettingsStoreTests
         Assert.AreEqual("dark", loaded.ThemeMode);
         Assert.IsTrue(loaded.SaveRawLogs);
         Assert.IsTrue(loaded.SaveDpsCalculationText);
+        Assert.IsFalse(loaded.SaveTimelineLogs);
+        Assert.AreEqual(12, loaded.TimelineTemporarySessionCount);
         Assert.IsTrue(loaded.SaveDebugVideo);
         Assert.IsTrue(loaded.DisablePlayerAnonymization);
         Assert.AreEqual(640.0, loaded.WindowWidth);
@@ -137,6 +143,27 @@ public sealed class SettingsStoreTests
         File.WriteAllText(_path, """{ "version": 1, "captureFps": 15 }""");
 
         Assert.AreEqual(15, new SettingsStore(_path).Load().CaptureFps);
+    }
+
+    [TestMethod]
+    public void Load_MovesVersion2DefaultTimeoutToNinetySeconds()
+    {
+        Directory.CreateDirectory(_directory);
+        File.WriteAllText(_path, """{ "version": 2, "encounterIdleTimeoutSeconds": 180 }""");
+
+        var settings = new SettingsStore(_path).Load();
+
+        Assert.AreEqual(90, settings.EncounterIdleTimeoutSeconds);
+        Assert.AreEqual(AppSettings.CurrentVersion, settings.Version);
+    }
+
+    [TestMethod]
+    public void Load_KeepsExplicitVersion2Timeout()
+    {
+        Directory.CreateDirectory(_directory);
+        File.WriteAllText(_path, """{ "version": 2, "encounterIdleTimeoutSeconds": 240 }""");
+
+        Assert.AreEqual(240, new SettingsStore(_path).Load().EncounterIdleTimeoutSeconds);
     }
 
     [TestMethod]

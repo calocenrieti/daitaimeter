@@ -41,6 +41,7 @@ public sealed partial class MainWindow : Window
 
         RestoreWindowSize();
         ApplyAlwaysOnTop(AppState.Settings.AlwaysOnTop);
+        SyncTitleBarControls();
 
         Nav.SelectedItem = Nav.MenuItems[0];
         Activated += OnActivated;
@@ -93,6 +94,18 @@ public sealed partial class MainWindow : Window
         Nav.Background = background;
         Nav.Foreground = foreground;
         AppTitleText.Foreground = foreground;
+        if (WindowRoot.FindName("TitleAlwaysOnTopButton") is Control alwaysOnTopButton)
+        {
+            alwaysOnTopButton.Foreground = foreground;
+        }
+        if (WindowRoot.FindName("TitleThemeButton") is Control themeButton)
+        {
+            themeButton.Foreground = foreground;
+        }
+        if (WindowRoot.FindName("TitleThemeIcon") is FontIcon themeIcon)
+        {
+            themeIcon.Foreground = foreground;
+        }
         WindowRoot.Background = background;
         Nav.Resources["NavigationViewDefaultPaneBackground"] = paneBackground;
         Nav.Resources["NavigationViewTopPaneBackground"] = paneBackground;
@@ -124,6 +137,8 @@ public sealed partial class MainWindow : Window
             page.Background = background;
             page.Foreground = foreground;
         }
+
+        SyncTitleBarControls();
     }
 
     private void ApplyCaptionButtonTheme(bool dark, Color foregroundColor)
@@ -221,7 +236,7 @@ public sealed partial class MainWindow : Window
     /// <summary>設定画面を表示する。</summary>
     public void NavigateToSettings()
     {
-        Nav.SelectedItem = Nav.MenuItems[1];
+        Nav.SelectedItem = Nav.MenuItems[2];
     }
 
     /// <summary>DPS画面へ移動してデバッグ動画のリプレイを開始する。</summary>
@@ -234,11 +249,70 @@ public sealed partial class MainWindow : Window
         }
     }
 
+    private void OnTitleAlwaysOnTopClick(object sender, RoutedEventArgs e)
+    {
+        var on = (sender as Microsoft.UI.Xaml.Controls.Primitives.ToggleButton)?.IsChecked == true;
+        AppState.Settings.AlwaysOnTop = on;
+        ApplyAlwaysOnTop(on);
+        AppState.Save();
+        SyncTitleBarControls();
+    }
+
+    private void OnTitleThemeClick(object sender, RoutedEventArgs e)
+    {
+        var currentTheme = (Content as FrameworkElement)?.ActualTheme;
+        AppState.Settings.ThemeMode = currentTheme == ElementTheme.Dark ? "light" : "dark";
+        ApplyTheme(AppState.Settings.ThemeMode);
+        AppState.Save();
+        SyncTitleBarControls();
+    }
+
+    private void SyncTitleBarControls()
+    {
+        var alwaysOnTopButton = WindowRoot.FindName("TitleAlwaysOnTopButton") as Microsoft.UI.Xaml.Controls.Primitives.ToggleButton;
+        var themeButton = WindowRoot.FindName("TitleThemeButton") as Button;
+        if (alwaysOnTopButton is not null)
+        {
+            alwaysOnTopButton.IsChecked = AppState.Settings.AlwaysOnTop;
+            ToolTipService.SetToolTip(
+                alwaysOnTopButton,
+                AppState.Settings.AlwaysOnTop ? "最前面表示を解除" : "常に手前に表示");
+        }
+
+        var dark = AppState.Settings.ThemeMode switch
+        {
+            "dark" => true,
+            "light" => false,
+            _ => (Content as FrameworkElement)?.ActualTheme == ElementTheme.Dark,
+        };
+        if (WindowRoot.FindName("TitleThemeIcon") is FontIcon themeIcon)
+        {
+            themeIcon.Glyph = dark ? "\uE706" : "\uE708";
+        }
+        if (themeButton is not null)
+        {
+            ToolTipService.SetToolTip(
+                themeButton,
+                dark ? "ライトテーマに切り替え" : "ダークテーマに切り替え");
+        }
+    }
+
     private void OnSelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
     {
         var tag = (args.SelectedItemContainer as NavigationViewItem)?.Tag as string;
+        if (tag == "timeline")
+        {
+            if (ContentFrame.Content is not TimelinePage)
+            {
+                ContentFrame.Content = new TimelinePage();
+            }
+
+            ApplyTheme(AppState.Settings.ThemeMode);
+            return;
+        }
+
         var page = tag == "settings" ? typeof(SettingsPage) : typeof(DpsPage);
-        if (ContentFrame.CurrentSourcePageType != page)
+        if (ContentFrame.Content?.GetType() != page)
         {
             ContentFrame.Navigate(page);
         }

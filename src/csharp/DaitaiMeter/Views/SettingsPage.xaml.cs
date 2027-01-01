@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using DaitaiMeter.Core;
+using DaitaiMeter.Core.Timeline;
 using DaitaiMeter.Dialogs;
 using DaitaiMeter.Services;
 using Ff14Dps.Capture;
@@ -67,8 +68,10 @@ public sealed partial class SettingsPage : Page
         BackgroundTransparencyText.Text = $"{settings.BackgroundTransparencyPercent}%";
         PreviewRegionToggle.IsEnabled = region.IsConfigured;
         DisplayNameBox.Text = settings.DisplayName ?? string.Empty;
-        AlwaysOnTopCheck.IsChecked = settings.AlwaysOnTop;
         ShowDetailsCheck.IsChecked = settings.ShowDetails;
+        SaveTimelineLogsCheck.IsChecked = settings.SaveTimelineLogs;
+        TimelineTemporarySessionCountBox.Value = settings.TimelineTemporarySessionCount;
+        TimelineLogDirectoryText.Text = $"保存先: {TimelinePaths.RootDirectory}";
         SaveRawLogsCheck.IsChecked = settings.SaveRawLogs;
         SaveDpsCalculationTextCheck.IsChecked = settings.SaveDpsCalculationText;
         SaveDebugVideoCheck.IsChecked = settings.SaveDebugVideo;
@@ -306,19 +309,6 @@ public sealed partial class SettingsPage : Page
         SaveDisplayNameButton.IsEnabled = remaining <= TimeSpan.Zero;
     }
 
-    private void OnAlwaysOnTopClick(object sender, RoutedEventArgs e)
-    {
-        if (_loading)
-        {
-            return;
-        }
-
-        var on = AlwaysOnTopCheck.IsChecked == true;
-        AppState.Settings.AlwaysOnTop = on;
-        AppState.Save();
-        MainWindow.Instance?.ApplyAlwaysOnTop(on);
-    }
-
     private void OnShowDetailsClick(object sender, RoutedEventArgs e)
     {
         if (_loading)
@@ -327,6 +317,33 @@ public sealed partial class SettingsPage : Page
         }
 
         AppState.Settings.ShowDetails = ShowDetailsCheck.IsChecked == true;
+        AppState.Save();
+    }
+
+    private void OnSaveTimelineLogsClick(object sender, RoutedEventArgs e)
+    {
+        if (_loading)
+        {
+            return;
+        }
+
+        AppState.Settings.SaveTimelineLogs = SaveTimelineLogsCheck.IsChecked == true;
+        AppState.Save();
+    }
+
+    private void OnTimelineTemporarySessionCountChanged(
+        NumberBox sender,
+        NumberBoxValueChangedEventArgs args)
+    {
+        if (_loading)
+        {
+            return;
+        }
+
+        AppState.Settings.TimelineTemporarySessionCount = Math.Clamp(
+            ToInt(TimelineTemporarySessionCountBox.Value),
+            AppSettings.MinTimelineTemporarySessionCount,
+            AppSettings.MaxTimelineTemporarySessionCount);
         AppState.Save();
     }
 

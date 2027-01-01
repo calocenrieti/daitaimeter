@@ -21,6 +21,7 @@
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="144" />
             </Grid.ColumnDefinitions>
             <Image
@@ -34,6 +35,26 @@
                 VerticalAlignment="Center"
                 FontSize="12"
                 Text="だいたいめーたー" />
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2">
+                <ToggleButton
+                    x:Name="TitleAlwaysOnTopButton"
+                    Width="32"
+                    Height="32"
+                    Padding="0"
+                    Click="OnTitleAlwaysOnTopClick"
+                    ToolTipService.ToolTip="常に手前に表示">
+                    <SymbolIcon Symbol="Pin" />
+                </ToggleButton>
+                <Button
+                    x:Name="TitleThemeButton"
+                    Width="32"
+                    Height="32"
+                    Padding="0"
+                    Click="OnTitleThemeClick"
+                    ToolTipService.ToolTip="ライト／ダークテーマを切り替え">
+                    <FontIcon x:Name="TitleThemeIcon" Glyph="&#xE706;" />
+                </Button>
+            </StackPanel>
         </Grid>
 
         <NavigationView
@@ -49,6 +70,11 @@
                 <NavigationViewItem Content="DPS" Tag="dps">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE9D9;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="TL" Tag="timeline">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE823;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
                 <NavigationViewItem Content="設定" Tag="settings">

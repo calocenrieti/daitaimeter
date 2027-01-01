@@ -144,26 +144,6 @@
                         </StackPanel>
                     </Border>
                 </StackPanel>
-                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
-                    <ToggleButton
-                        x:Name="AlwaysOnTopToggle"
-                        Click="OnAlwaysOnTopClick"
-                        Style="{StaticResource ToolbarToggleButtonStyle}">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <SymbolIcon Symbol="Pin" />
-                            <TextBlock x:Name="AlwaysOnTopLabel" Text="最前面" />
-                        </StackPanel>
-                    </ToggleButton>
-                    <Button
-                        x:Name="ThemeButton"
-                        Width="32"
-                        Padding="0"
-                        Click="OnThemeClick"
-                        Style="{StaticResource ToolbarButtonStyle}"
-                        ToolTipService.ToolTip="ライト／ダークテーマを切り替え">
-                        <FontIcon x:Name="ThemeIcon" Glyph="&#xE706;" />
-                    </Button>
-                </StackPanel>
             </Grid>
         </Border>
 

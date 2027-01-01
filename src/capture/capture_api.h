@@ -135,10 +135,10 @@ CAPTURE_API HRESULT __cdecl CaptureDestroyOcr(void* ocr);
 // order the pipeline will try them in. It touches no model and no capture session, so it is cheap
 // enough to run at startup.
 //
-// CaptureWarmUpOcr builds the pipeline once for the given frame size and releases it again. That
-// is what makes a provider compile its engine (NvTensorRT-RTX builds a static engine, OpenVINO
-// compiles the model) before the first measurement instead of during it. The frame size must be
-// the captured region size, because the engine is built for one shape.
+// CaptureWarmUpOcr builds the pipeline once for the given frame size and releases it again. An
+// existing compiled model for the same model contents, hardware and shape is reused; a missing or
+// stale model is compiled before the first measurement instead of during it. The frame size must
+// be the captured region size, because the engine is built for one shape.
 //
 // Both write UTF-8 text into `report`. With report == nullptr, capacity must be zero and
 // `required` receives the byte count including the terminator. A report longer than capacity is

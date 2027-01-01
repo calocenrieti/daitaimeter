@@ -132,6 +132,32 @@
 
             <Border Style="{StaticResource CardStyle}">
                 <StackPanel Spacing="10">
+                    <TextBlock Style="{StaticResource SectionHeaderStyle}" Text="タイムライン" />
+                    <TextBlock
+                        Style="{StaticResource NoteStyle}"
+                        Text="取得したログを匿名化して一時保存します。一時データはTL画面から名前を付けてSQLiteへ永続保存できます。"
+                        TextWrapping="Wrap" />
+                    <CheckBox
+                        x:Name="SaveTimelineLogsCheck"
+                        Click="OnSaveTimelineLogsClick"
+                        Content="バトルログを保存する" />
+                    <NumberBox
+                        x:Name="TimelineTemporarySessionCountBox"
+                        Header="一時保存するセッション数"
+                        Maximum="100"
+                        Minimum="1"
+                        SpinButtonPlacementMode="Compact"
+                        ValueChanged="OnTimelineTemporarySessionCountChanged" />
+                    <TextBlock
+                        x:Name="TimelineLogDirectoryText"
+                        Style="{StaticResource NoteStyle}"
+                        IsTextSelectionEnabled="True"
+                        TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel Spacing="10">
                     <TextBlock Style="{StaticResource SectionHeaderStyle}" Text="表示する名前" />
                     <TextBlock
                         Style="{StaticResource NoteStyle}"
@@ -181,10 +207,6 @@
             <Border Style="{StaticResource CardStyle}">
                 <StackPanel Spacing="10">
                     <TextBlock Style="{StaticResource SectionHeaderStyle}" Text="表示" />
-                    <CheckBox
-                        x:Name="AlwaysOnTopCheck"
-                        Click="OnAlwaysOnTopClick"
-                        Content="常に手前に表示する" />
                     <CheckBox
                         x:Name="ShowDetailsCheck"
                         Click="OnShowDetailsClick"
