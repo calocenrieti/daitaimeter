@@ -169,6 +169,8 @@ public:
 	// Uploads one caller-owned RGBA frame to a D3D11 texture, then uses the same path.
 	log::FrameOutput ProcessFrame(const uint8_t* rgba, uint32_t row_stride,
 		uint64_t frame_id, uint64_t time_ms);
+	// Sends every pending row with reason Eof but keeps the pipeline usable.
+	log::FrameOutput Flush();
 	// End of input: sends every pending row with reason Eof. Terminal.
 	log::FrameOutput Finish();
 

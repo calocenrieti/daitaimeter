@@ -124,6 +124,8 @@ CAPTURE_API HRESULT __cdecl CaptureProcessFrame(void* ocr, uint32_t* logs_pushed
 // Processes one tightly or padded-row RGBA video frame and queues committed logs.
 CAPTURE_API HRESULT __cdecl CaptureProcessRgbaFrame(void* ocr, const uint8_t* rgba, uint32_t width,
 	uint32_t height, uint32_t row_stride, uint64_t time_ms, uint32_t* logs_pushed);
+// Sends every pending row with reason eof without ending the OCR session.
+CAPTURE_API HRESULT __cdecl CaptureFlushOcr(void* ocr, uint32_t* logs_pushed);
 // Sends every pending row with reason eof and queues it. Call once before CaptureDestroyOcr.
 CAPTURE_API HRESULT __cdecl CaptureFinishOcr(void* ocr, uint32_t* logs_pushed);
 CAPTURE_API HRESULT __cdecl CaptureDestroyOcr(void* ocr);

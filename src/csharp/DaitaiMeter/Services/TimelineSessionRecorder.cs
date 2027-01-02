@@ -139,9 +139,12 @@ internal sealed class TimelineSessionRecorder : IAsyncDisposable
     {
         if (combatEvent.Type == CombatEventType.Damage)
         {
-            return DpsDamagePolicy.ShouldInclude(combatEvent, _localPlayerName)
-                ? TimelineLane.Ally
-                : LooksLikeAlly(combatEvent.Target) ? TimelineLane.Enemy : TimelineLane.Unknown;
+            if (LooksLikeAlly(combatEvent.Source))
+            {
+                return TimelineLane.Ally;
+            }
+
+            return LooksLikeAlly(combatEvent.Target) ? TimelineLane.Enemy : TimelineLane.Unknown;
         }
 
         if (LooksLikeAlly(combatEvent.Source))
@@ -161,9 +164,12 @@ internal sealed class TimelineSessionRecorder : IAsyncDisposable
     {
         if (combatEvent.Type == CombatEventType.Damage)
         {
-            return DpsDamagePolicy.ShouldInclude(combatEvent, _localPlayerName)
-                ? TimelineLane.Enemy
-                : LooksLikeAlly(combatEvent.Target) ? TimelineLane.Ally : TimelineLane.Unknown;
+            if (LooksLikeAlly(combatEvent.Target))
+            {
+                return TimelineLane.Ally;
+            }
+
+            return LooksLikeAlly(combatEvent.Source) ? TimelineLane.Enemy : TimelineLane.Unknown;
         }
 
         if (LooksLikeAlly(combatEvent.Target))
@@ -206,7 +212,7 @@ internal sealed class TimelineSessionRecorder : IAsyncDisposable
             .Where(item =>
                 item.Actor == actor &&
                 item.Action == combatEvent.Action &&
-                timestamp > item.Timestamp &&
+                timestamp >= item.Timestamp &&
                 timestamp - item.Timestamp <= PairingLifetime)
             .OrderByDescending(item => item.Timestamp)
             .FirstOrDefault();

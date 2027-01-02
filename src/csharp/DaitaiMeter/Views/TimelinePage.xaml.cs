@@ -485,7 +485,7 @@ public sealed partial class TimelinePage : Page
         var actors = events
             .Select(item => DisplayActor(item, actorKeyMap))
             .DistinctBy(item => item.Key)
-            .OrderBy(item => item.Key == "ally" ? 2 : item.Key.StartsWith("unknown", StringComparison.Ordinal) ? 1 : 0)
+            .OrderBy(item => item.Key == "ally" ? 1 : item.Key.StartsWith("unknown", StringComparison.Ordinal) ? 2 : 0)
             .ThenBy(item => item.Label, StringComparer.Ordinal)
             .ToList();
         if (actors.Count == 0)
@@ -516,10 +516,18 @@ public sealed partial class TimelinePage : Page
             return item.Lane != TimelineLane.Ally || item.EffectCategory != TimelineEffectCategory.Debuff;
         }
 
-        return item.Kind == TimelineEventKind.Damage &&
-            item.Lane != TimelineLane.Ally &&
-            !string.IsNullOrWhiteSpace(item.Action) &&
-            !string.Equals(item.Action, "攻撃", StringComparison.Ordinal);
+        if (item.Lane == TimelineLane.Ally || string.IsNullOrWhiteSpace(item.Action) ||
+            string.Equals(item.Action, "攻撃", StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        if (item.Kind is TimelineEventKind.Preparation or TimelineEventKind.Cast)
+        {
+            return true;
+        }
+
+        return item.Kind == TimelineEventKind.Damage && item.Pairing is null;
     }
 
     private static Dictionary<string, string> BuildActorKeyMap(IReadOnlyList<TimelineEvent> events)

@@ -305,6 +305,17 @@ void LogPipeline::RunFrame(uint64_t frame_id, uint64_t time_ms,
 	out.report.reappeared_sent += report.reappeared_sent;
 }
 
+FrameOutput LogPipeline::Flush() {
+	FrameOutput out;
+	if (!config_error_.empty()) {
+		out.report.accepted = false;
+		out.report.error = config_error_;
+		return out;
+	}
+	out.report = rows_ ? rows_->Flush() : offline::FrameReport{true};
+	return out;
+}
+
 FrameOutput LogPipeline::Finish() {
 	FrameOutput out;
 	if (!config_error_.empty()) {
@@ -312,11 +323,7 @@ FrameOutput LogPipeline::Finish() {
 		out.report.error = config_error_;
 		return out;
 	}
-	if (rows_) {
-		out.report = rows_->Finish();
-	} else {
-		out.report.accepted = true;
-	}
+	out.report = rows_ ? rows_->Finish() : offline::FrameReport{true};
 	if (!warmup_.empty()) {
 		// The geometry never settled, so the buffered frames could not be replayed.
 		out.report.warnings.push_back("geometry_never_ready: " +

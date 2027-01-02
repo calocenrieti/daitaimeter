@@ -375,6 +375,19 @@ HRESULT __cdecl CaptureProcessRgbaFrame(void* ocr, const uint8_t* rgba, uint32_t
 	} catch (...) { return ExceptionResult(); }
 }
 
+HRESULT __cdecl CaptureFlushOcr(void* ocr, uint32_t* logs_pushed) {
+	if (!ocr) return E_INVALIDARG;
+	if (logs_pushed) *logs_pushed = 0;
+	try {
+		auto& self = **static_cast<OcrHandle*>(ocr);
+		std::lock_guard lock(self.mutex);
+		const ocr::log::FrameOutput output = self.pipeline->Flush();
+		WriteFrameDiagnostics(self, self.frame_id + 1, self.last_time_ms, output, {});
+		if (logs_pushed) *logs_pushed = QueueLogs(*self.logs, output);
+		return S_OK;
+	} catch (...) { return ExceptionResult(); }
+}
+
 HRESULT __cdecl CaptureFinishOcr(void* ocr, uint32_t* logs_pushed) {
 	if (!ocr) return E_INVALIDARG;
 	if (logs_pushed) *logs_pushed = 0;
@@ -525,6 +538,11 @@ HRESULT __cdecl CaptureProcessFrame(void*, uint32_t* logs_pushed) {
 
 HRESULT __cdecl CaptureProcessRgbaFrame(void*, const uint8_t*, uint32_t, uint32_t, uint32_t,
 	uint64_t, uint32_t* logs_pushed) {
+	if (logs_pushed) *logs_pushed = 0;
+	return E_NOTIMPL;
+}
+
+HRESULT __cdecl CaptureFlushOcr(void*, uint32_t* logs_pushed) {
 	if (logs_pushed) *logs_pushed = 0;
 	return E_NOTIMPL;
 }

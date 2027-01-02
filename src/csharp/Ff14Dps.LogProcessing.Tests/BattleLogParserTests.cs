@@ -83,6 +83,18 @@ public sealed class BattleLogParserTests
     }
 
     [TestMethod]
+    public void Parse_EnemyActionDeclarationWithoutDamage_ReturnsCast()
+    {
+        var declaration = _parser.ParseDetailed("ゼレニアの「明けの明星」", 1000);
+
+        Assert.AreEqual(LogLineKind.Event, declaration.Kind);
+        Assert.AreEqual(1, declaration.Events.Count);
+        Assert.AreEqual(CombatEventType.Cast, declaration.Events[0].Type);
+        Assert.AreEqual("ゼレニア", declaration.Events[0].Source);
+        Assert.AreEqual("明けの明星", declaration.Events[0].Action);
+    }
+
+    [TestMethod]
     public void Parse_DamageWithoutSource_UsesPendingDeclaration()
     {
         var declaration = _parser.ParseDetailed("Calm Vincent@Ultimaの「壱の牙【咬創】」", 1000);

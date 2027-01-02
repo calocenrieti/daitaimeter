@@ -92,6 +92,8 @@ public:
 	// frame_id must increase and time_ms must not decrease; otherwise the frame is rejected
 	// and no state changes (see offline::FrameReport::accepted).
 	FrameOutput ProcessFrame(const FrameInput& frame);
+	// Sends every pending row with reason Eof but keeps the pipeline usable.
+	FrameOutput Flush();
 	// End of input: sends every pending row with reason Eof. Terminal.
 	FrameOutput Finish();
 

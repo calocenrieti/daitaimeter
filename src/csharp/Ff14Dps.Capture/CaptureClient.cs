@@ -147,6 +147,9 @@ public sealed class CaptureClient : IDisposable
         uint height, uint rowStride, ulong timeMs, out uint logsPushed);
 
     [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)]
+    private static extern int CaptureFlushOcr(OcrHandle ocr, out uint logsPushed);
+
+    [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)]
     private static extern int CaptureFinishOcr(OcrHandle ocr, out uint logsPushed);
 
     [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)]
@@ -295,6 +298,14 @@ public sealed class CaptureClient : IDisposable
                     checked((uint)rowStride), checked((ulong)timeMs), out uint pushed));
                 return (int)pushed;
             }
+        }
+
+        /// <summary>残っている行を確定してキューに積み、OCR セッションを継続する。</summary>
+        /// <returns>積んだ件数。</returns>
+        public int Flush()
+        {
+            Marshal.ThrowExceptionForHR(CaptureFlushOcr(handle, out uint pushed));
+            return (int)pushed;
         }
 
         /// <summary>残っている行を <c>eof</c> として確定させ、キューに積む。</summary>

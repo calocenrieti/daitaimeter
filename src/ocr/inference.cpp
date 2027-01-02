@@ -1965,6 +1965,10 @@ log::FrameOutput Pipeline::ProcessFrame(const uint8_t* rgba, uint32_t row_stride
 	}
 }
 
+log::FrameOutput Pipeline::Flush() {
+	return log_ ? log_->Flush() : log::FrameOutput{};
+}
+
 log::FrameOutput Pipeline::Finish() {
 	return log_ ? log_->Finish() : log::FrameOutput{};
 }

@@ -428,6 +428,20 @@ void TestPendingRowCount() {
 	CHECK(f.p.pending_row_count() == 0);
 }
 
+void TestFlushSendsPendingRowsAndKeepsPipelineUsable() {
+	Feeder f;
+	f.Step({Text(1, 10, 90, 40, "before")});
+	FrameReport flushed = f.p.Flush();
+	CHECK(flushed.accepted && flushed.logs.size() == 1);
+	for (auto& log : flushed.logs) f.logs.push_back(log);
+	CHECK(f.logs[0].reason == CommitReason::Eof);
+	CHECK(f.p.pending_row_count() == 0);
+
+	f.Step({Text(2, 10, 90, 40, "after")});
+	f.Finish();
+	CHECK(f.logs.size() == 2 && f.logs[1].text == "after");
+}
+
 void TestInputValidation() {
 	Feeder f;
 	f.Step({Text(1, 10, 90, 40, "x")});
@@ -485,6 +499,7 @@ int main() {
 	TestDifferentDamageDoesNotOverwriteRow();
 	TestSendPayloadFields();
 	TestPendingRowCount();
+	TestFlushSendsPendingRowsAndKeepsPipelineUsable();
 	TestInputValidation();
 	TestDuplicateIdFlagged();
 	if (failures) { std::cerr << failures << " check(s) failed\n"; return 1; }

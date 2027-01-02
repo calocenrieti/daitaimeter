@@ -573,13 +573,18 @@ void OfflineRowPipeline::Send(FrameReport& report, uint64_t frame_id, uint64_t n
 	}
 }
 
-FrameReport OfflineRowPipeline::Finish() {
+FrameReport OfflineRowPipeline::Flush() {
 	FrameReport report;
 	if (!config_valid()) { report.error = "invalid config: " + config_error_; return report; }
 	if (finished_) { report.error = "pipeline already finished"; return report; }
-	finished_ = true;
 	report.accepted = true;
 	Send(report, last_frame_id_, last_time_ms_, true);
+	return report;
+}
+
+FrameReport OfflineRowPipeline::Finish() {
+	FrameReport report = Flush();
+	if (report.accepted) finished_ = true;
 	return report;
 }
 

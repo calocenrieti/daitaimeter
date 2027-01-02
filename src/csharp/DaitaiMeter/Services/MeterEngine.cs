@@ -237,6 +237,7 @@ internal sealed class MeterEngine : IDisposable
             {
                 if (Interlocked.Exchange(ref _resetRequested, 0) != 0)
                 {
+                    ocr?.Flush();
                     if (source is not null)
                     {
                         foreach (var record in source.PollAll())

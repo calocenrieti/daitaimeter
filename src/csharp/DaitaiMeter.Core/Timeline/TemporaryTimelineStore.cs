@@ -207,7 +207,58 @@ public sealed class TemporaryTimelineStore
         }
 
         if (metadata is null) throw new JsonException($"'{fullPath}' has no metadata record.");
-        return new TemporaryTimelineSession(metadata, events, fullPath);
+        return new TemporaryTimelineSession(metadata, SanitizeLegacyEvents(events), fullPath);
+    }
+
+    private static IReadOnlyList<TimelineEvent> SanitizeLegacyEvents(List<TimelineEvent> events)
+    {
+        var anonymizer = new TimelineAnonymizer();
+        var largestAllyId = events
+            .SelectMany(item => new[] { item.Source, item.Target })
+            .Select(name => TryGetAnonymousId(name, "Ally "))
+            .DefaultIfEmpty()
+            .Max();
+        for (var index = 1; index <= largestAllyId; index++)
+        {
+            anonymizer.RegisterAlly($"__legacy_ally_{index}");
+        }
+
+        var sanitized = new List<TimelineEvent>(events.Count);
+        foreach (var timelineEvent in events)
+        {
+            var source = SanitizeLegacyName(timelineEvent.Source, anonymizer);
+            var target = SanitizeLegacyName(timelineEvent.Target, anonymizer);
+            var primaryName = timelineEvent.Kind is TimelineEventKind.BuffGain or TimelineEventKind.BuffFade or TimelineEventKind.Heal
+                ? timelineEvent.Target
+                : timelineEvent.Source;
+            var lane = DpsDamagePolicy.LooksLikePlayerName(primaryName ?? string.Empty)
+                ? TimelineLane.Ally
+                : timelineEvent.Lane;
+            sanitized.Add(timelineEvent with { Source = source, Target = target, Lane = lane });
+        }
+        return sanitized;
+    }
+
+    private static string? SanitizeLegacyName(string? name, TimelineAnonymizer anonymizer)
+    {
+        if (string.IsNullOrWhiteSpace(name) || !DpsDamagePolicy.LooksLikePlayerName(name) ||
+            name.StartsWith("Ally ", StringComparison.Ordinal))
+        {
+            return name;
+        }
+
+        anonymizer.RegisterAlly(name);
+        return anonymizer.Classify(name, TimelineLane.Ally).Name;
+    }
+
+    private static int TryGetAnonymousId(string? name, string prefix)
+    {
+        if (string.IsNullOrEmpty(name) || !name.StartsWith(prefix, StringComparison.Ordinal) ||
+            !int.TryParse(name[prefix.Length..], out var value))
+        {
+            return 0;
+        }
+        return Math.Max(0, value);
     }
 
     private string SessionPath(TimelineSessionMetadata metadata) => Path.Combine(

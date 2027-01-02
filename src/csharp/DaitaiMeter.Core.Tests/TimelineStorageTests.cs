@@ -45,6 +45,29 @@ public sealed class TimelineStorageTests
     }
 
     [TestMethod]
+    public async Task TemporaryStore_SanitizesLegacyPlayerNamesMisclassifiedAsEnemies()
+    {
+        var store = new TemporaryTimelineStore(5, _directory);
+        await using var writer = await store.CreateSessionAsync();
+        await writer.AppendAsync(new TimelineEvent
+        {
+            Kind = TimelineEventKind.Damage,
+            Lane = TimelineLane.Enemy,
+            Source = "Lalako Munimuni",
+            Target = "Ally 41",
+            Action = "被ダメージ",
+            Timestamp = TimeSpan.FromSeconds(1),
+        });
+        await writer.CompleteAsync();
+
+        var session = await store.ReadAsync((await store.ListAsync())[0].FilePath);
+
+        Assert.AreEqual(TimelineLane.Ally, session.Events[0].Lane);
+        Assert.AreEqual("Ally 42", session.Events[0].Source);
+        Assert.AreEqual("Ally 41", session.Events[0].Target);
+    }
+
+    [TestMethod]
     public void Anonymizer_UpgradesUnknownAfterEnemyIsEstablished()
     {
         var anonymizer = new TimelineAnonymizer();

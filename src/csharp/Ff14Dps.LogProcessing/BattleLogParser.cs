@@ -337,7 +337,8 @@ public sealed partial class BattleLogParser
 
             RememberPending(source, action, timestampMs);
             if (action is not null &&
-                (action.StartsWith("サモン・", StringComparison.Ordinal) ||
+                (!LooksLikePlayerTarget(source) ||
+                 action.StartsWith("サモン・", StringComparison.Ordinal) ||
                  string.Equals(action, "分身の術", StringComparison.Ordinal) ||
                  string.Equals(action, "影身具現", StringComparison.Ordinal) ||
                  string.Equals(action, "オートマトン・クイーン", StringComparison.Ordinal) ||
