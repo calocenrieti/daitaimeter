@@ -230,21 +230,52 @@ internal sealed class MeterEngine : IDisposable
                 timelineOriginMs,
                 token).GetAwaiter().GetResult();
             var replayStartedAt = runStartedAt;
+            var replayTimelinePositionMs = 0L;
             var recordsSeen = 0;
             var damageEventsSeen = 0;
             while (!token.IsCancellationRequested)
             {
                 if (Interlocked.Exchange(ref _resetRequested, 0) != 0)
                 {
+                    if (source is not null)
+                    {
+                        foreach (var record in source.PollAll())
+                        {
+                            debugLogs?.WriteRaw(record);
+                            Feed(parser, tracker, record, settings.DisplayName, actorNames, debugLogs,
+                                timeline);
+                        }
+                    }
+
+                    var timelineError = CompleteTimelineSession(timeline);
+                    timeline = null;
                     parser.Reset();
                     tracker.Reset();
                     actorNames.Reset();
-                    source?.PollAll();
                     recordsSeen = 0;
                     damageEventsSeen = 0;
                     runStartedAt = NowMs();
-                    Publish(null, false, true, "ダメージをリセットしました", dropped,
-                        replayPath, replay is not null ? 0 : null,
+                    timelineOriginMs = replay is null ? runStartedAt : replayTimelinePositionMs;
+                    try
+                    {
+                        timeline = TimelineSessionRecorder.CreateAsync(
+                            settings,
+                            timelineOriginMs,
+                            token).GetAwaiter().GetResult();
+                    }
+                    catch (Exception exception) when (
+                        exception is IOException or UnauthorizedAccessException or InvalidOperationException)
+                    {
+                        timelineError ??= exception.Message;
+                    }
+
+                    var resetStatus = "ダメージをリセットしました";
+                    if (!string.IsNullOrEmpty(timelineError))
+                    {
+                        resetStatus += " ／ タイムラインログの保存に失敗しました: " + timelineError;
+                    }
+                    Publish(null, false, true, resetStatus, dropped,
+                        replayPath, replay is not null ? replayTimelinePositionMs : null,
                         replay?.Info.DurationSeconds);
                 }
 
@@ -274,6 +305,7 @@ internal sealed class MeterEngine : IDisposable
                     }
 
                     now = frame.PositionMs;
+                    replayTimelinePositionMs = now;
                     ocr!.ProcessRgbaFrame(frame.Rgba, replay.Info.Width, replay.Info.Height, now);
                     foreach (var record in source!.PollAll())
                     {
@@ -354,18 +386,12 @@ internal sealed class MeterEngine : IDisposable
             ocr = null;
             if (timeline is not null)
             {
-                try
+                var timelineError = CompleteTimelineSession(timeline);
+                timeline = null;
+                if (!string.IsNullOrEmpty(timelineError))
                 {
-                    timeline.CompleteAsync().GetAwaiter().GetResult();
-                }
-                catch (Exception exception) when (
-                    exception is IOException or UnauthorizedAccessException or InvalidOperationException)
-                {
-                    Publish(null, false, false, "タイムラインログの保存に失敗しました: " + exception.Message, dropped);
-                }
-                finally
-                {
-                    timeline.DisposeAsync().AsTask().GetAwaiter().GetResult();
+                    Publish(null, false, false,
+                        "タイムラインログの保存に失敗しました: " + timelineError, dropped);
                 }
             }
             debugLogs?.Dispose();
@@ -431,6 +457,35 @@ internal sealed class MeterEngine : IDisposable
         }
 
         return damageEvents;
+    }
+
+    private static string? CompleteTimelineSession(TimelineSessionRecorder? timeline)
+    {
+        if (timeline is null) return null;
+
+        string? error = timeline.FailureMessage;
+        try
+        {
+            timeline.CompleteAsync().GetAwaiter().GetResult();
+        }
+        catch (Exception exception) when (
+            exception is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            error ??= exception.Message;
+        }
+        finally
+        {
+            try
+            {
+                timeline.DisposeAsync().AsTask().GetAwaiter().GetResult();
+            }
+            catch (Exception exception) when (
+                exception is IOException or UnauthorizedAccessException or InvalidOperationException)
+            {
+                error ??= exception.Message;
+            }
+        }
+        return error;
     }
 
     private static CombatEvent CanonicalizeSource(CombatEvent combatEvent, NameAnonymizer actorNames)
