@@ -540,6 +540,7 @@ public sealed class BattleLogParserTests
         {
             Text = "護竜アルシュベルドに[PHYS]100ダメージ。",
             CaptureTimeMs = 500,
+            FirstSeenMs = 325,
             DamageType = 1,
             Uncertain = true,
             Notes = new[] { "ambiguous_wrap" },
@@ -550,7 +551,7 @@ public sealed class BattleLogParserTests
         Assert.AreEqual(1, events.Count);
         Assert.IsTrue(events[0].Uncertain);
         CollectionAssert.AreEqual(new[] { "ambiguous_wrap" }, events[0].Notes.ToArray());
-        Assert.AreEqual(500L, events[0].TimestampMs);
+        Assert.AreEqual(325L, events[0].TimestampMs);
     }
 
     [TestMethod]

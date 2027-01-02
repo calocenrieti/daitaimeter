@@ -113,7 +113,9 @@ public static class LogRecordReader
         SendId = GetUInt64(element, "send_id"),
         FrameId = GetUInt64(element, "frame_id"),
         CaptureTimeMs = GetInt64(element, "capture_time_ms"),
-        FirstSeenMs = GetInt64(element, "first_seen_ms"),
+        FirstSeenMs = element.TryGetProperty("first_seen_ms", out _)
+            ? GetInt64(element, "first_seen_ms")
+            : GetInt64(element, "capture_time_ms"),
         Text = GetString(element, "text"),
         HasTimestamp = GetBool(element, "has_timestamp"),
         DamageType = (int)GetInt64(element, "damage_type", -1),

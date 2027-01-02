@@ -107,7 +107,7 @@ public sealed class CombatEvent
     /// <summary>軽減率 (<c>-15</c> など)。表記が無ければ <see langword="null"/>。</summary>
     public int? ModifierPercent { get; init; }
 
-    /// <summary>確定した時刻 (ミリ秒)。</summary>
+    /// <summary>元のログ行が最初に画面で観測された時刻 (ミリ秒)。</summary>
     public long TimestampMs { get; init; }
 
     /// <summary>元になった行のテキスト。</summary>

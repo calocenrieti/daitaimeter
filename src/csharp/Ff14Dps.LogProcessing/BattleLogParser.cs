@@ -126,7 +126,7 @@ public sealed partial class BattleLogParser
     public LogParseResult ParseDetailed(LogRecord record)
     {
         ArgumentNullException.ThrowIfNull(record);
-        return ParseDetailed(record.Text, record.CaptureTimeMs, record.DamageType, record.Uncertain, record.Notes);
+        return ParseDetailed(record.Text, record.FirstSeenMs, record.DamageType, record.Uncertain, record.Notes);
     }
 
     /// <summary>テキスト 1 行を解釈し、取り出せた出来事だけを返す。</summary>

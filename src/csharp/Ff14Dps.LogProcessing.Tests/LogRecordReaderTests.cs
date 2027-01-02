@@ -63,6 +63,16 @@ public sealed class LogRecordReaderTests
     }
 
     [TestMethod]
+    public void ParseLine_RecordWithoutFirstSeen_UsesCaptureTimeForCompatibility()
+    {
+        var records = LogRecordReader.ParseLine(
+            "{\"type\":\"frame\",\"logs\":[{\"text\":\"x\",\"capture_time_ms\":1234}]}");
+
+        Assert.AreEqual(1, records.Count);
+        Assert.AreEqual(1234L, records[0].FirstSeenMs);
+    }
+
+    [TestMethod]
     public void Read_SkipsMalformedLines()
     {
         var jsonl = string.Join(
